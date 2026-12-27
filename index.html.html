@@ -1,0 +1,1749 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0f1219">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>X-MATCH TRACKER | スプラ3 勝率・パワー集計</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+JP:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bgBase: '#0f1219',
+            bgCard: '#181e2c',
+            bgCardHover: '#20283a',
+            splatLime: '#d2fa00',
+            splatCyan: '#00e5ff',
+            splatPink: '#ff2e88',
+            splatPurple: '#9d4edd',
+          },
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans JP', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* カスタムスクロールバーと基本スタイル */
+    body {
+      background-color: #0f1219;
+      color: #f1f5f9;
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f1219;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2b354b;
+      border-radius: 9999px;
+    }
+    /* タブバーの安全な下部余白 */
+    .pb-safe {
+      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 5.5rem);
+    }
+    .bottom-nav-safe {
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    /* スプラ風ネオングロー */
+    .glow-lime {
+      box-shadow: 0 0 18px rgba(210, 250, 0, 0.22);
+    }
+    .glow-cyan {
+      box-shadow: 0 0 15px rgba(0, 229, 255, 0.18);
+    }
+    .glow-pink {
+      box-shadow: 0 0 15px rgba(255, 46, 136, 0.18);
+    }
+    /* アニメーション */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex justify-center bg-[#090b10]">
+
+  <!-- メインアプリコンテナ（スマホ縦画面最適化） -->
+  <div class="w-full max-w-md min-h-screen bg-bgBase relative flex flex-col shadow-2xl border-x border-slate-800/60">
+
+    <!-- ヘッダー -->
+    <header class="sticky top-0 z-30 bg-bgBase/90 backdrop-blur-md border-b border-slate-800/80 px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-splatLime to-splatCyan flex items-center justify-center text-bgBase font-black text-lg shadow-md">
+          X
+        </div>
+        <div>
+          <h1 class="text-sm font-black tracking-wider text-white leading-tight">X-MATCH TRACKER</h1>
+          <p class="text-[10px] text-slate-400 font-medium">オフライン対応・武器別勝率分析</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="btn-open-history" class="p-2 rounded-xl bg-bgCard hover:bg-bgCardHover text-slate-300 hover:text-splatCyan transition border border-slate-700/50" title="試合履歴">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        </button>
+        <button id="btn-open-settings" class="p-2 rounded-xl bg-bgCard hover:bg-bgCardHover text-slate-300 hover:text-splatLime transition border border-slate-700/50" title="設定・データ管理">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- メインコンテンツエリア -->
+    <main id="main-content" class="flex-1 px-4 pt-4 pb-safe overflow-y-auto">
+      <!-- JavaScriptで各タブの画面をレンダリング -->
+    </main>
+
+    <!-- 下部3タブナビゲーション -->
+    <nav class="fixed bottom-0 w-full max-w-md z-30 bg-bgCard/95 backdrop-blur-md border-t border-slate-800 bottom-nav-safe">
+      <div class="grid grid-cols-3 h-16">
+        <button data-tab="home" class="nav-tab flex flex-col items-center justify-center gap-1 transition text-splatLime">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+          <span class="text-[11px] font-bold">ホーム</span>
+        </button>
+        <button data-tab="weapons" class="nav-tab flex flex-col items-center justify-center gap-1 transition text-slate-400 hover:text-slate-200">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+          <span class="text-[11px] font-bold">武器別</span>
+        </button>
+        <button data-tab="stages" class="nav-tab flex flex-col items-center justify-center gap-1 transition text-slate-400 hover:text-slate-200">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path></svg>
+          <span class="text-[11px] font-bold">ステージ別</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- ==========================================
+         モーダル1: 試合記録モーダル（対策A実装）
+         ========================================== -->
+    <div id="modal-record" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center">
+      <div class="w-full max-w-md bg-bgBase border-t sm:border border-slate-700/80 rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl animate-fade-in">
+        <!-- モーダルヘッダー -->
+        <div class="px-5 py-3.5 bg-bgCard border-b border-slate-800 flex items-center justify-between shrink-0">
+          <h2 class="text-base font-black text-white flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-splatLime"></span>
+            試合結果を記録
+          </h2>
+          <button id="btn-close-record" class="p-1.5 rounded-xl bg-slate-800 text-slate-400 hover:text-white transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+          </button>
+        </div>
+
+        <!-- モーダル本体（スクロール可能） -->
+        <div class="p-4 overflow-y-auto space-y-5 flex-1">
+          <!-- スクショ一時プレビューエリア（対策A） -->
+          <div class="bg-bgCard rounded-2xl p-3 border border-slate-700/60">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-splatCyan flex items-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                スクショ一時プレビュー
+              </span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">保存時に自動破棄</span>
+            </div>
+
+            <input type="file" id="input-screenshot" accept="image/*" class="hidden">
+
+            <div id="screenshot-empty" class="flex flex-col items-center justify-center py-4 border-2 border-dashed border-slate-700 rounded-xl cursor-pointer hover:border-splatCyan/60 transition" onclick="document.getElementById('input-screenshot').click()">
+              <p class="text-xs font-bold text-slate-300">タップしてリザルト画像を選択</p>
+              <p class="text-[10px] text-slate-500 mt-0.5">※画像は端末内に保存されず、登録後すぐメモリから破棄されます</p>
+            </div>
+
+            <div id="screenshot-preview-box" class="hidden space-y-2">
+              <div class="relative rounded-xl overflow-hidden bg-black border border-slate-700">
+                <img id="screenshot-img" src="" alt="リザルトプレビュー" class="w-full max-h-44 object-contain transition-all duration-200 cursor-pointer">
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <button type="button" id="btn-toggle-zoom" class="flex-1 py-1.5 px-3 rounded-lg bg-slate-800 text-xs font-bold text-slate-200 hover:bg-slate-700 transition">拡大表示</button>
+                <button type="button" onclick="document.getElementById('input-screenshot').click()" class="flex-1 py-1.5 px-3 rounded-lg bg-slate-800 text-xs font-bold text-splatCyan hover:bg-slate-700 transition">変更</button>
+                <button type="button" id="btn-clear-screenshot" class="py-1.5 px-3 rounded-lg bg-rose-950/60 text-xs font-bold text-rose-400 hover:bg-rose-900/60 transition">破棄</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ルール選択 -->
+          <div>
+            <label class="block text-xs font-bold text-slate-400 mb-2">ルール</label>
+            <div id="record-rule-group" class="grid grid-cols-2 gap-2">
+              <!-- JSで生成 -->
+            </div>
+          </div>
+
+          <!-- 勝敗選択 -->
+          <div>
+            <label class="block text-xs font-bold text-slate-400 mb-2">勝敗結果</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-result="WIN" class="result-btn py-3 rounded-xl font-black text-sm border-2 transition">WIN</button>
+              <button type="button" data-result="LOSE" class="result-btn py-3 rounded-xl font-black text-sm border-2 transition">LOSE</button>
+              <button type="button" data-result="INVALID" class="result-btn py-3 rounded-xl font-bold text-xs border-2 transition">無効試合</button>
+            </div>
+            <p class="text-[10px] text-slate-500 mt-1">※無効試合（開始1分以内の回線落ち等）は勝率の分母から除外されます</p>
+          </div>
+
+          <!-- 使用武器選択 -->
+          <div class="bg-bgCard rounded-2xl p-3.5 border border-slate-800">
+            <div class="flex items-center justify-between mb-2">
+              <label class="text-xs font-bold text-slate-300">使用武器</label>
+              <span id="selected-weapon-badge" class="text-xs font-black text-splatLime truncate max-w-[65%]">未選択</span>
+            </div>
+            <!-- 直近使用クイックボタン -->
+            <div id="quick-weapons" class="flex flex-wrap gap-1.5 mb-2.5"></div>
+            <!-- 検索＆カスタム追加 -->
+            <div class="flex gap-1.5 mb-2">
+              <input type="text" id="weapon-search-input" placeholder="ブキ名で検索（例: スプラ、ボトル...）" class="flex-1 bg-bgBase border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-splatLime">
+              <button type="button" id="btn-add-custom-weapon" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-splatCyan whitespace-nowrap border border-slate-700">+追加</button>
+            </div>
+            <div id="weapon-list-dropdown" class="max-h-32 overflow-y-auto space-y-1 pr-1"></div>
+          </div>
+
+          <!-- ステージ選択 -->
+          <div class="bg-bgCard rounded-2xl p-3.5 border border-slate-800">
+            <div class="flex items-center justify-between mb-2">
+              <label class="text-xs font-bold text-slate-300">ステージ</label>
+              <span id="selected-stage-badge" class="text-xs font-black text-splatCyan truncate max-w-[65%]">未選択</span>
+            </div>
+            <!-- 直近使用クイックボタン -->
+            <div id="quick-stages" class="flex flex-wrap gap-1.5 mb-2.5"></div>
+            <input type="text" id="stage-search-input" placeholder="ステージ名で検索..." class="w-full bg-bgBase border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-splatCyan mb-2">
+            <div id="stage-list-dropdown" class="max-h-32 overflow-y-auto space-y-1 pr-1"></div>
+          </div>
+
+          <!-- Xパワー入力エリア -->
+          <div class="bg-bgCard rounded-2xl p-3.5 border border-slate-800 space-y-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">その試合時点のXパワー <span class="text-[10px] font-normal text-slate-500">(計測中は空欄可)</span></label>
+              <input type="number" step="0.1" id="input-power-before" placeholder="例: 2150.4" class="w-full bg-bgBase border border-slate-700 rounded-xl px-3 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-splatLime">
+            </div>
+
+            <!-- セット終了トグル -->
+            <div class="pt-2 border-t border-slate-800">
+              <label class="flex items-center justify-between cursor-pointer">
+                <div>
+                  <span class="text-xs font-bold text-white">セット終了（パワー増減を記録）</span>
+                  <p class="text-[10px] text-slate-400">3勝または3敗到達時にONにして更新</p>
+                </div>
+                <input type="checkbox" id="toggle-set-end" class="sr-only peer">
+                <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all relative peer-checked:bg-splatLime"></div>
+              </label>
+
+              <div id="set-end-fields" class="hidden mt-3 grid grid-cols-2 gap-2.5 animate-fade-in">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-400 mb-1">変動後のXパワー</label>
+                  <input type="number" step="0.1" id="input-power-after" placeholder="例: 2175.2" class="w-full bg-bgBase border border-slate-700 rounded-xl px-3 py-2 text-sm font-bold text-splatLime focus:outline-none focus:border-splatLime">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-400 mb-1">パワー増減 (+/-)</label>
+                  <input type="number" step="0.1" id="input-power-diff" placeholder="例: +24.8" class="w-full bg-bgBase border border-slate-700 rounded-xl px-3 py-2 text-sm font-bold text-splatCyan focus:outline-none focus:border-splatCyan">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- モーダルフッター -->
+        <div class="p-4 bg-bgCard border-t border-slate-800 shrink-0">
+          <button id="btn-save-match" class="w-full py-3.5 rounded-2xl bg-splatLime text-bgBase font-black text-sm tracking-wide hover:brightness-110 active:scale-[0.98] transition glow-lime">
+            この内容で記録を保存（画像は自動破棄）
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==========================================
+         モーダル2: 試合履歴モーダル
+         ========================================== -->
+    <div id="modal-history" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center">
+      <div class="w-full max-w-md bg-bgBase border-t sm:border border-slate-700/80 rounded-t-3xl sm:rounded-3xl max-h-[88vh] flex flex-col overflow-hidden shadow-2xl animate-fade-in">
+        <div class="px-5 py-3.5 bg-bgCard border-b border-slate-800 flex items-center justify-between shrink-0">
+          <h2 class="text-base font-black text-white">試合履歴一覧</h2>
+          <button id="btn-close-history" class="p-1.5 rounded-xl bg-slate-800 text-slate-400 hover:text-white transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+          </button>
+        </div>
+        <div id="history-list-container" class="p-4 overflow-y-auto space-y-2.5 flex-1">
+          <!-- JSで生成 -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ==========================================
+         モーダル3: 設定・データ管理モーダル
+         ========================================== -->
+    <div id="modal-settings" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center">
+      <div class="w-full max-w-md bg-bgBase border-t sm:border border-slate-700/80 rounded-t-3xl sm:rounded-3xl max-h-[88vh] flex flex-col overflow-hidden shadow-2xl animate-fade-in">
+        <div class="px-5 py-3.5 bg-bgCard border-b border-slate-800 flex items-center justify-between shrink-0">
+          <h2 class="text-base font-black text-white">設定・データ管理</h2>
+          <button id="btn-close-settings" class="p-1.5 rounded-xl bg-slate-800 text-slate-400 hover:text-white transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+          </button>
+        </div>
+
+        <div class="p-4 overflow-y-auto space-y-5 flex-1">
+          <!-- 4ルールの現在Xパワー手動設定 -->
+          <div class="bg-bgCard rounded-2xl p-4 border border-slate-800 space-y-3">
+            <h3 class="text-xs font-black text-splatLime uppercase tracking-wider">現在Xパワーの手動設定</h3>
+            <div id="settings-power-inputs" class="grid grid-cols-2 gap-2.5">
+              <!-- JSで生成 -->
+            </div>
+            <button id="btn-save-manual-powers" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white border border-slate-700 transition">現在パワーを保存</button>
+          </div>
+
+          <!-- 動作確認用サンプルデータ -->
+          <div class="bg-bgCard rounded-2xl p-4 border border-slate-800 space-y-2.5">
+            <h3 class="text-xs font-black text-splatCyan uppercase tracking-wider">動作確認・デモ</h3>
+            <p class="text-[11px] text-slate-400">グラフや武器別・ステージ別勝率の挙動をすぐ確認できるよう、30試合分のリアルなダミーデータを追加します。</p>
+            <button id="btn-load-sample" class="w-full py-2.5 rounded-xl bg-splatCyan/15 hover:bg-splatCyan/25 text-splatCyan border border-splatCyan/40 text-xs font-black transition">
+              サンプルデータ（30試合）を投入
+            </button>
+          </div>
+
+          <!-- バックアップ（JSON） -->
+          <div class="bg-bgCard rounded-2xl p-4 border border-slate-800 space-y-2.5">
+            <h3 class="text-xs font-black text-white uppercase tracking-wider">JSONバックアップ（完全オフライン）</h3>
+            <p class="text-[11px] text-slate-400">テキストのみ保存のため数百試合でも数十KBと超軽量です。機種変更やキャッシュ消去前に保存してください。</p>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btn-export-json" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white border border-slate-700 transition">JSON書き出し</button>
+              <button id="btn-copy-json" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-splatLime border border-slate-700 transition">JSONをコピー</button>
+            </div>
+            <input type="file" id="input-import-json" accept=".json,application/json" class="hidden">
+            <button onclick="document.getElementById('input-import-json').click()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-splatCyan border border-slate-700 transition">
+              JSONファイルを読み込み
+            </button>
+          </div>
+
+          <!-- 全データ初期化 -->
+          <div class="bg-rose-950/20 rounded-2xl p-4 border border-rose-900/50 space-y-2.5">
+            <h3 class="text-xs font-black text-rose-400 uppercase tracking-wider">危険な操作</h3>
+            <div id="reset-confirm-box" class="hidden space-y-2">
+              <p class="text-xs text-rose-300 font-bold">本当にすべての試合データとパワー設定を初期化しますか？</p>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="btn-cancel-reset" class="py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-300">キャンセル</button>
+                <button id="btn-confirm-reset" class="py-2 rounded-xl bg-rose-600 text-xs font-black text-white">完全に初期化する</button>
+              </div>
+            </div>
+            <button id="btn-request-reset" class="w-full py-2.5 rounded-xl bg-rose-950/60 hover:bg-rose-900/60 text-rose-400 border border-rose-800/60 text-xs font-bold transition">
+              全データを初期化する
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- トースト通知 -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-[60] hidden px-4 py-2.5 rounded-2xl bg-slate-900/95 border border-slate-700 text-xs font-bold text-white shadow-xl whitespace-nowrap animate-fade-in">
+      通知メッセージ
+    </div>
+
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * マスターデータ定義（ルール・全25ステージ・主要ブキ）
+     * =========================================================================
+     */
+    const RULES = [
+      { id: 'area', name: 'ガチエリア', short: 'エリア', color: '#d2fa00', bg: 'rgba(210, 250, 0, 0.12)' },
+      { id: 'yagura', name: 'ガチヤグラ', short: 'ヤグラ', color: '#00e5ff', bg: 'rgba(0, 229, 255, 0.12)' },
+      { id: 'hoko', name: 'ガチホコ', short: 'ホコ', color: '#ff2e88', bg: 'rgba(255, 46, 136, 0.12)' },
+      { id: 'asari', name: 'ガチアサリ', short: 'アサリ', color: '#a855f7', bg: 'rgba(168, 85, 247, 0.14)' }
+    ];
+
+    // スプラトゥーン3 全25ステージ（ユノハナ大渓谷〜リュウグウターミナル、デカライン高架下）
+    const STAGES = [
+      'ユノハナ大渓谷', 'ゴンズイ地区', 'ヤガラ市場', 'マテガイ放水路', 'ナメロウ金属',
+      'マサバ海峡大橋', 'キンメダイ美術館', 'マヒマヒリゾート＆スパ', '海女美術大学', 'チョウザメ造船',
+      'ザトウマーケット', 'スメーシーワールド', 'クサヤ温泉', 'ヒラメが丘団地', 'ナンプラー遺跡',
+      'マンタマリア号', 'タラポートショッピングパーク', 'コンブトラック', 'タカアシ経済特区', 'オヒョウ海運',
+      'バイガイ亭', 'ネギトロ炭鉱', 'カジキ空港', 'リュウグウターミナル', 'デカライン高架下'
+    ];
+
+    // スプラトゥーン3 主要ブキ＆バンカラコレクション等
+    const DEFAULT_WEAPONS = [
+      'スプラシューター', 'スプラシューターコラボ', 'スプラシューター煌',
+      'わかばシューター', 'もみじシューター', 'シャープマーカー', 'シャープマーカーネオ',
+      'プロモデラーMG', 'プロモデラーRG', 'ボールドマーカー', 'ボールドマーカーネオ',
+      '52ガロン', '52ガロンデコ', '96ガロン', '96ガロンデコ',
+      'N-ZAP85', 'N-ZAP89', 'プライムシューター', 'プライムシューターコラボ',
+      'ジェットスイーパー', 'ジェットスイーパーカスタム', 'ボトルガイザー', 'ボトルガイザーフォイル',
+      'スペースシューター', 'スペースシューターコラボ', 'L3リールガン', 'H3リールガン',
+      'スプラローラー', 'スプラローラーコラボ', 'カーボンローラー', 'カーボンローラーデコ',
+      'ダイナモローラー', 'ダイナモローラーテスラ', 'ヴァリアブルローラー', 'ワイドローラー',
+      'スプラチャージャー', 'スプラチャージャーコラボ', 'リッター4K', 'リッター4Kカスタム',
+      'スクイックリンα', 'スクイックリンβ', '竹筒銃・甲', 'R-PEN/5H', 'ソイチューバー',
+      'バケットスロッシャー', 'バケットスロッシャーデコ', 'ヒッセン', 'ヒッセン・ヒュー',
+      'スクリュースロッシャー', 'オーバーフロッシャー', 'エクスプロッシャー', 'モップリン',
+      'バレルスピナー', 'バレルスピナーデコ', 'ハイドラント', 'ハイドラントカスタム',
+      'クーゲルシュライバー', 'クーゲルシュライバー・ヒュー', 'ノーチラス47', 'イグザミナー',
+      'スプラマニューバー', 'スプラマニューバーコラボ', 'デュアルスイーパー', 'デュアルスイーパーカスタム',
+      'クアッドホッパーブラック', 'クアッドホッパーホワイト', 'ケルビン525', 'ガエンFF',
+      'パラシェルター', 'キャンピングシェルター', 'スパイガジェット', '24式張替傘・甲',
+      'ホットブラスター', 'ホットブラスターカスタム', 'ロングブラスター', 'ロングブラスターカスタム',
+      'ノヴァブラスター', 'ノヴァブラスターネオ', 'ラピッドブラスター', 'Rブラスターエリート',
+      'クラッシュブラスター', 'S-BLAST92', 'S-BLAST91',
+      'パブロ', 'ホクサイ', 'フィンセント',
+      'ドライブワイパー', 'ドライブワイパーデコ', 'ジムワイパー', 'ジムワイパー・ヒュー', 'デンタルワイパーミント',
+      'トライストリンガー', 'トライストリンガーコラボ', 'LACT-450', 'フルイドV'
+    ];
+
+    /**
+     * =========================================================================
+     * アプリ状態管理（LocalStorage永続化・テキストのみ）
+     * =========================================================================
+     */
+    const STORAGE_KEY = 'spla3_xmatch_tracker_v1';
+
+    let appData = {
+      matches: [], // { id, timestamp, rule, weapon, stage, result, powerBefore, powerAfter, powerDiff, isSetEnd }
+      currentPowers: {
+        area: { power: null, lastDiff: null },
+        yagura: { power: null, lastDiff: null },
+        hoko: { power: null, lastDiff: null },
+        asari: { power: null, lastDiff: null }
+      },
+      currentSet: {
+        rule: 'area',
+        wins: 0,
+        losses: 0
+      },
+      customWeapons: []
+    };
+
+    // UIの一時状態
+    let uiState = {
+      activeTab: 'home', // 'home' | 'weapons' | 'stages'
+      periodFilter: 'all', // 'all' | 'recent50'
+      // 武器タブの階層状態
+      weaponDrill: { level: 1, weapon: null, rule: null, search: '', sort: 'winrate_desc' },
+      // ステージタブの階層状態
+      stageDrill: { level: 1, stage: null, rule: null, search: '', sort: 'recent', onlyRecorded: false, weaponSort: 'winrate_desc' },
+      // 記録モーダル状態
+      recordForm: {
+        rule: 'area',
+        result: 'WIN',
+        weapon: '',
+        stage: '',
+        objectUrl: null,
+        isZoomed: false
+      }
+    };
+
+    // データ読み込み
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appData = { ...appData, ...parsed };
+        }
+      } catch (e) {
+        console.error('データ読み込みエラー:', e);
+        showToast('データの読み込みに失敗しました');
+      }
+    }
+
+    // データ保存
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      } catch (e) {
+        console.error('データ保存エラー:', e);
+        showToast('保存容量エラーが発生しました');
+      }
+    }
+
+    // トースト通知
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    /**
+     * =========================================================================
+     * 集計ヘルパー関数
+     * =========================================================================
+     */
+    function getFilteredMatches() {
+      const sorted = [...appData.matches].sort((a, b) => b.timestamp - a.timestamp);
+      if (uiState.periodFilter === 'recent50') {
+        return sorted.slice(0, 50);
+      }
+      return sorted;
+    }
+
+    function calcStats(matches) {
+      let wins = 0, losses = 0, invalids = 0, totalDiff = 0;
+      let latestTime = 0;
+      matches.forEach(m => {
+        if (m.result === 'WIN') wins++;
+        else if (m.result === 'LOSE') losses++;
+        else invalids++;
+        if (typeof m.powerDiff === 'number' && !isNaN(m.powerDiff)) {
+          totalDiff += m.powerDiff;
+        }
+        if (m.timestamp > latestTime) latestTime = m.timestamp;
+      });
+      const validTotal = wins + losses;
+      const winRate = validTotal > 0 ? (wins / validTotal) * 100 : null;
+      return { wins, losses, invalids, validTotal, winRate, totalDiff, latestTime };
+    }
+
+    function formatWinRate(rate) {
+      return rate === null ? '--.-%' : `${rate.toFixed(1)}%`;
+    }
+
+    function formatDiff(diff) {
+      if (diff === null || diff === undefined || isNaN(diff)) return '';
+      const sign = diff > 0 ? '+' : '';
+      return `${sign}${diff.toFixed(1)}`;
+    }
+
+    function formatTimeAgo(ts) {
+      if (!ts) return '記録なし';
+      const d = new Date(ts);
+      const m = d.getMonth() + 1;
+      const day = d.getDate();
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      return `${m}/${day} ${hh}:${mm}`;
+    }
+
+    function getRuleObj(ruleId) {
+      return RULES.find(r => r.id === ruleId) || RULES[0];
+    }
+
+    function getAllWeapons() {
+      const set = new Set([...appData.customWeapons, ...DEFAULT_WEAPONS]);
+      return Array.from(set);
+    }
+
+    /**
+     * =========================================================================
+     * メイン画面レンダリング制御
+     * =========================================================================
+     */
+    function render() {
+      // タブのアクティブスタイル更新
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const isTarget = btn.dataset.tab === uiState.activeTab;
+        btn.classList.toggle('text-splatLime', isTarget);
+        btn.classList.toggle('text-slate-400', !isTarget);
+      });
+
+      const container = document.getElementById('main-content');
+      if (uiState.activeTab === 'home') {
+        container.innerHTML = renderHomeTab();
+        attachHomeEvents();
+      } else if (uiState.activeTab === 'weapons') {
+        container.innerHTML = renderWeaponsTab();
+        attachWeaponsEvents();
+      } else if (uiState.activeTab === 'stages') {
+        container.innerHTML = renderStagesTab();
+        attachStagesEvents();
+      }
+    }
+
+    /**
+     * =========================================================================
+     * タブ1: ホーム画面
+     * =========================================================================
+     */
+    function renderHomeTab() {
+      // 4ルールカード（2x2）
+      const ruleCardsHtml = RULES.map(rule => {
+        const pInfo = appData.currentPowers[rule.id] || { power: null, lastDiff: null };
+        // そのルールの直近50戦（無効除外）
+        const ruleMatches = appData.matches
+          .filter(m => m.rule === rule.id && m.result !== 'INVALID')
+          .sort((a, b) => b.timestamp - a.timestamp)
+          .slice(0, 50);
+        const st = calcStats(ruleMatches);
+        const rateWidth = st.winRate !== null ? Math.min(100, Math.max(0, st.winRate)) : 0;
+
+        let diffBadge = '';
+        if (pInfo.lastDiff !== null && !isNaN(pInfo.lastDiff)) {
+          const isPos = pInfo.lastDiff >= 0;
+          diffBadge = `<span class="text-[10px] font-black px-1.5 py-0.5 rounded-md ${isPos ? 'bg-splatLime/20 text-splatLime' : 'bg-splatPink/20 text-splatPink'}">${formatDiff(pInfo.lastDiff)}</span>`;
+        }
+
+        return `
+          <div class="bg-bgCard rounded-2xl p-3.5 border border-slate-800/90 flex flex-col justify-between relative overflow-hidden">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-black tracking-tight" style="color: ${rule.color}">${rule.name}</span>
+              ${diffBadge}
+            </div>
+            <div class="flex items-baseline gap-1 mb-2.5">
+              <span class="text-2xl font-black text-white tracking-tight">${pInfo.power !== null ? Number(pInfo.power).toFixed(1) : '----.-'}</span>
+              <span class="text-[10px] font-bold text-slate-500">XP</span>
+            </div>
+            <div>
+              <div class="flex items-center justify-between text-[10px] mb-1">
+                <span class="text-slate-400 font-semibold">直近${st.validTotal > 0 ? st.validTotal : 0}戦</span>
+                <span class="font-black text-slate-200">${formatWinRate(st.winRate)} <span class="text-slate-400 font-normal">(${st.wins}-${st.losses})</span></span>
+              </div>
+              <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-300" style="width: ${rateWidth}%; background-color: ${rule.color}"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 進行中セット（3勝/3敗ドット）
+      const setRule = getRuleObj(appData.currentSet.rule);
+      const winDots = [0, 1, 2].map(i => `<span class="w-3.5 h-3.5 rounded-full border-2 ${i < appData.currentSet.wins ? 'bg-splatLime border-splatLime shadow-[0_0_8px_#d2fa00]' : 'border-slate-600'}"></span>`).join('');
+      const loseDots = [0, 1, 2].map(i => `<span class="w-3.5 h-3.5 rounded-full border-2 ${i < appData.currentSet.losses ? 'bg-splatPink border-splatPink shadow-[0_0_8px_#ff2e88]' : 'border-slate-600'}"></span>`).join('');
+
+      // 直近5試合
+      const recentMatches = [...appData.matches].sort((a, b) => b.timestamp - a.timestamp).slice(0, 5);
+      const recentHtml = recentMatches.length === 0
+        ? `<div class="text-center py-6 bg-bgCard/50 rounded-2xl border border-dashed border-slate-800 text-xs text-slate-500">まだ試合記録がありません。<br>下のボタンから記録するか、設定からサンプルデータを投入できます。</div>`
+        : recentMatches.map(m => {
+            const r = getRuleObj(m.rule);
+            const resColor = m.result === 'WIN' ? 'text-splatLime bg-splatLime/15 border-splatLime/30' : (m.result === 'LOSE' ? 'text-splatPink bg-splatPink/15 border-splatPink/30' : 'text-slate-400 bg-slate-800 border-slate-700');
+            const diffStr = (typeof m.powerDiff === 'number') ? `<span class="text-[11px] font-black ml-1.5 ${m.powerDiff >= 0 ? 'text-splatLime' : 'text-splatPink'}">${formatDiff(m.powerDiff)}</span>` : '';
+            return `
+              <div class="bg-bgCard rounded-xl p-3 border border-slate-800/80 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="px-2 py-1 rounded-lg text-[11px] font-black border shrink-0 ${resColor}">${m.result === 'INVALID' ? '無効' : m.result}</span>
+                  <div class="min-w-0">
+                    <div class="text-xs font-bold text-white truncate">${m.weapon}</div>
+                    <div class="text-[10px] text-slate-400 truncate flex items-center gap-1.5">
+                      <span style="color:${r.color}" class="font-bold">${r.short}</span>
+                      <span>•</span>
+                      <span>${m.stage}</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="text-right shrink-0">
+                  <div class="text-xs font-bold text-slate-200">${m.powerBefore ? Number(m.powerBefore).toFixed(1) : '計測'}${diffStr}</div>
+                  <div class="text-[10px] text-slate-500">${formatTimeAgo(m.timestamp)}</div>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+      return `
+        <div class="space-y-4 animate-fade-in">
+          <!-- 4ルール パワー＆直近50戦勝率 -->
+          <section>
+            <div class="grid grid-cols-2 gap-2.5">
+              ${ruleCardsHtml}
+            </div>
+          </section>
+
+          <!-- 進行中セット -->
+          <section class="bg-bgCard rounded-2xl px-4 py-3 border border-slate-800 flex items-center justify-between">
+            <div>
+              <div class="text-[10px] font-bold text-slate-400 mb-1">進行中セット (<span style="color:${setRule.color}">${setRule.short}</span>)</div>
+              <div class="flex items-center gap-4">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[11px] font-black text-splatLime">W</span>
+                  ${winDots}
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[11px] font-black text-splatPink">L</span>
+                  ${loseDots}
+                </div>
+              </div>
+            </div>
+            <button id="btn-reset-set" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-300 transition">リセット</button>
+          </section>
+
+          <!-- 記録アクションボタン -->
+          <section class="space-y-2">
+            <button id="btn-record-screenshot" class="w-full py-4 px-4 rounded-2xl bg-gradient-to-r from-splatLime to-[#b8e600] text-bgBase font-black text-sm flex items-center justify-center gap-2 shadow-lg glow-lime active:scale-[0.98] transition">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+              スクショを見ながら記録（保存後自動破棄）
+            </button>
+            <button id="btn-record-manual" class="w-full py-3 px-4 rounded-2xl bg-bgCard hover:bg-bgCardHover text-slate-200 font-bold text-xs border border-slate-700/80 flex items-center justify-center gap-1.5 active:scale-[0.98] transition">
+              <svg class="w-4 h-4 text-splatCyan" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+              手入力で記録
+            </button>
+          </section>
+
+          <!-- 直近の試合 -->
+          <section class="space-y-2">
+            <div class="flex items-center justify-between px-1">
+              <h2 class="text-xs font-black text-slate-300">直近の試合記録</h2>
+              <span class="text-[10px] text-slate-500">全 ${appData.matches.length} 試合</span>
+            </div>
+            <div class="space-y-2">
+              ${recentHtml}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function attachHomeEvents() {
+      document.getElementById('btn-record-screenshot')?.addEventListener('click', () => openRecordModal(true));
+      document.getElementById('btn-record-manual')?.addEventListener('click', () => openRecordModal(false));
+      document.getElementById('btn-reset-set')?.addEventListener('click', () => {
+        appData.currentSet.wins = 0;
+        appData.currentSet.losses = 0;
+        saveData();
+        render();
+        showToast('進行中セットをリセットしました');
+      });
+    }
+
+    /**
+     * =========================================================================
+     * 共通パーツ: 期間切替チップ
+     * =========================================================================
+     */
+    function renderPeriodChips() {
+      const isAll = uiState.periodFilter === 'all';
+      return `
+        <div class="flex items-center justify-between bg-bgCard p-1 rounded-xl border border-slate-800">
+          <button data-period="all" class="period-chip flex-1 py-1.5 rounded-lg text-xs font-bold transition ${isAll ? 'bg-slate-700 text-white shadow' : 'text-slate-400'}">全期間</button>
+          <button data-period="recent50" class="period-chip flex-1 py-1.5 rounded-lg text-xs font-bold transition ${!isAll ? 'bg-slate-700 text-white shadow' : 'text-slate-400'}">直近50戦</button>
+        </div>
+      `;
+    }
+
+    function attachPeriodChipEvents() {
+      document.querySelectorAll('.period-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          uiState.periodFilter = btn.dataset.period;
+          render();
+        });
+      });
+    }
+
+    /**
+     * =========================================================================
+     * タブ2: 武器別分析（武器 → ルール → ステージ）
+     * =========================================================================
+     */
+    function renderWeaponsTab() {
+      const matches = getFilteredMatches();
+      const drill = uiState.weaponDrill;
+
+      // 階層1: 武器一覧（直近使用順）
+      if (drill.level === 1) {
+        const weaponMap = new Map();
+        matches.forEach(m => {
+          if (!weaponMap.has(m.weapon)) weaponMap.set(m.weapon, []);
+          weaponMap.get(m.weapon).push(m);
+        });
+
+        let list = Array.from(weaponMap.entries()).map(([weapon, mList]) => ({
+          weapon,
+          stats: calcStats(mList)
+        }));
+
+        // 直近使用順でソート
+        list.sort((a, b) => b.stats.latestTime - a.stats.latestTime);
+
+        if (drill.search.trim()) {
+          const q = drill.search.trim().toLowerCase();
+          list = list.filter(item => item.weapon.toLowerCase().includes(q));
+        }
+
+        const listHtml = list.length === 0
+          ? `<div class="text-center py-10 text-xs text-slate-500">該当する武器の記録がありません</div>`
+          : list.map(item => {
+              const st = item.stats;
+              const isRef = st.validTotal < 5;
+              const diffColor = st.totalDiff >= 0 ? 'text-splatLime' : 'text-splatPink';
+              return `
+                <button data-weapon="${item.weapon}" class="weapon-row w-full text-left bg-bgCard hover:bg-bgCardHover rounded-2xl p-3.5 border border-slate-800/90 transition flex items-center justify-between gap-2">
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-1.5 mb-1">
+                      <span class="text-sm font-black text-white truncate">${item.weapon}</span>
+                      ${isRef ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 font-bold shrink-0">参考</span>' : ''}
+                    </div>
+                    <div class="text-[10px] text-slate-400 flex items-center gap-2">
+                      <span>${st.wins}勝 ${st.losses}敗 (${st.validTotal}戦)</span>
+                      <span>•</span>
+                      <span>最終: ${formatTimeAgo(st.latestTime)}</span>
+                    </div>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <div class="text-base font-black ${isRef ? 'text-slate-400' : (st.winRate >= 50 ? 'text-splatLime' : 'text-splatPink')}">${formatWinRate(st.winRate)}</div>
+                    <div class="text-[10px] font-bold ${diffColor}">増減 ${formatDiff(st.totalDiff) || '0.0'}</div>
+                  </div>
+                </button>
+              `;
+            }).join('');
+
+        return `
+          <div class="space-y-3 animate-fade-in">
+            ${renderPeriodChips()}
+            <input type="text" id="weapon-tab-search" value="${drill.search}" placeholder="記録済み武器を検索..." class="w-full bg-bgCard border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-splatLime">
+            <div class="text-[10px] text-slate-400 px-1">直近使用した順（タップでルール別勝率へ）</div>
+            <div class="space-y-2">${listHtml}</div>
+          </div>
+        `;
+      }
+
+      // 階層2: 選択武器のルール別勝率
+      if (drill.level === 2) {
+        const wMatches = matches.filter(m => m.weapon === drill.weapon);
+        const totalSt = calcStats(wMatches);
+
+        const ruleListHtml = RULES.map(rule => {
+          const rm = wMatches.filter(m => m.rule === rule.id);
+          const st = calcStats(rm);
+          const isRef = st.validTotal > 0 && st.validTotal < 5;
+          const barW = st.winRate !== null ? st.winRate : 0;
+          return `
+            <button data-rule="${rule.id}" class="weapon-rule-row w-full text-left bg-bgCard hover:bg-bgCardHover rounded-2xl p-3.5 border border-slate-800 transition space-y-2">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="text-sm font-black" style="color:${rule.color}">${rule.name}</span>
+                  ${isRef ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 font-bold">参考</span>' : ''}
+                </div>
+                <div class="text-right">
+                  <span class="text-base font-black text-white">${formatWinRate(st.winRate)}</span>
+                  <span class="text-[11px] text-slate-400 ml-1">(${st.wins}-${st.losses})</span>
+                </div>
+              </div>
+              <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                <div class="h-full rounded-full" style="width:${barW}%; background-color:${rule.color}"></div>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <div class="space-y-3 animate-fade-in">
+            ${renderPeriodChips()}
+            <!-- パンくず＆戻る -->
+            <div class="flex items-center gap-2">
+              <button id="btn-weapon-back-1" class="px-3 py-1.5 rounded-xl bg-bgCard border border-slate-700 text-xs font-bold text-slate-300 hover:text-white">← 戻る</button>
+              <span class="text-xs font-black text-splatLime truncate">${drill.weapon}</span>
+            </div>
+            <!-- 武器サマリー -->
+            <div class="bg-bgCard rounded-2xl p-4 border border-slate-800 grid grid-cols-3 gap-2 text-center">
+              <div>
+                <div class="text-[10px] text-slate-400">全体勝率</div>
+                <div class="text-lg font-black text-white">${formatWinRate(totalSt.winRate)}</div>
+              </div>
+              <div>
+                <div class="text-[10px] text-slate-400">戦績</div>
+                <div class="text-sm font-bold text-slate-200 mt-1">${totalSt.wins}勝${totalSt.losses}敗</div>
+              </div>
+              <div>
+                <div class="text-[10px] text-slate-400">累計増減</div>
+                <div class="text-sm font-black mt-1 ${totalSt.totalDiff >= 0 ? 'text-splatLime' : 'text-splatPink'}">${formatDiff(totalSt.totalDiff) || '0.0'}</div>
+              </div>
+            </div>
+            <div class="text-[10px] text-slate-400 px-1">ルールをタップしてステージ別勝率を確認</div>
+            <div class="space-y-2">${ruleListHtml}</div>
+          </div>
+        `;
+      }
+
+      // 階層3: 選択武器 × ルール のステージ別勝率
+      const ruleObj = getRuleObj(drill.rule);
+      const wrMatches = matches.filter(m => m.weapon === drill.weapon && m.rule === drill.rule);
+      const stageMap = new Map();
+      wrMatches.forEach(m => {
+        if (!stageMap.has(m.stage)) stageMap.set(m.stage, []);
+        stageMap.get(m.stage).push(m);
+      });
+
+      let stageList = Array.from(stageMap.entries()).map(([stage, mList]) => ({
+        stage,
+        stats: calcStats(mList)
+      }));
+
+      // ソート
+      if (drill.sort === 'winrate_desc') {
+        stageList.sort((a, b) => (b.stats.winRate ?? -1) - (a.stats.winRate ?? -1) || b.stats.validTotal - a.stats.validTotal);
+      } else if (drill.sort === 'winrate_asc') {
+        stageList.sort((a, b) => (a.stats.winRate ?? 999) - (b.stats.winRate ?? 999) || b.stats.validTotal - a.stats.validTotal);
+      } else {
+        stageList.sort((a, b) => b.stats.validTotal - a.stats.validTotal);
+      }
+
+      const stageHtml = stageList.length === 0
+        ? `<div class="text-center py-10 text-xs text-slate-500">このルールでの試合記録がありません</div>`
+        : stageList.map(item => {
+            const st = item.stats;
+            const isRef = st.validTotal < 5;
+            return `
+              <div class="bg-bgCard rounded-2xl p-3.5 border border-slate-800 flex items-center justify-between">
+                <div>
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-xs font-bold text-white">${item.stage}</span>
+                    ${isRef ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 font-bold">参考</span>' : ''}
+                  </div>
+                  <div class="text-[10px] text-slate-400 mt-0.5">${st.wins}勝 ${st.losses}敗 (${st.validTotal}戦)</div>
+                </div>
+                <div class="text-base font-black ${isRef ? 'text-slate-400' : (st.winRate >= 50 ? 'text-splatLime' : 'text-splatPink')}">
+                  ${formatWinRate(st.winRate)}
+                </div>
+              </div>
+            `;
+          }).join('');
+
+      return `
+        <div class="space-y-3 animate-fade-in">
+          ${renderPeriodChips()}
+          <div class="flex items-center gap-2">
+            <button id="btn-weapon-back-2" class="px-3 py-1.5 rounded-xl bg-bgCard border border-slate-700 text-xs font-bold text-slate-300 hover:text-white shrink-0">← 戻る</button>
+            <div class="text-xs font-bold truncate">
+              <span class="text-slate-300">${drill.weapon}</span>
+              <span class="text-slate-500 mx-1">›</span>
+              <span style="color:${ruleObj.color}">${ruleObj.name}</span>
+            </div>
+          </div>
+          <!-- ソート切替 -->
+          <div class="flex gap-1.5">
+            <button data-sort="winrate_desc" class="w-stage-sort flex-1 py-1.5 rounded-xl text-[11px] font-bold border ${drill.sort === 'winrate_desc' ? 'bg-splatLime/15 border-splatLime text-splatLime' : 'bg-bgCard border-slate-800 text-slate-400'}">勝率高い順</button>
+            <button data-sort="winrate_asc" class="w-stage-sort flex-1 py-1.5 rounded-xl text-[11px] font-bold border ${drill.sort === 'winrate_asc' ? 'bg-splatPink/15 border-splatPink text-splatPink' : 'bg-bgCard border-slate-800 text-slate-400'}">苦手順</button>
+            <button data-sort="count_desc" class="w-stage-sort flex-1 py-1.5 rounded-xl text-[11px] font-bold border ${drill.sort === 'count_desc' ? 'bg-splatCyan/15 border-splatCyan text-splatCyan' : 'bg-bgCard border-slate-800 text-slate-400'}">試合数順</button>
+          </div>
+          <div class="space-y-2">${stageHtml}</div>
+        </div>
+      `;
+    }
+
+    function attachWeaponsEvents() {
+      attachPeriodChipEvents();
+      const searchEl = document.getElementById('weapon-tab-search');
+      if (searchEl) {
+        searchEl.addEventListener('input', e => {
+          uiState.weaponDrill.search = e.target.value;
+          render();
+          // フォーカス維持
+          const newEl = document.getElementById('weapon-tab-search');
+          if (newEl) { newEl.focus(); newEl.setSelectionRange(newEl.value.length, newEl.value.length); }
+        });
+      }
+      document.querySelectorAll('.weapon-row').forEach(btn => {
+        btn.addEventListener('click', () => {
+          uiState.weaponDrill.level = 2;
+          uiState.weaponDrill.weapon = btn.dataset.weapon;
+          render();
+        });
+      });
+      document.getElementById('btn-weapon-back-1')?.addEventListener('click', () => {
+        uiState.weaponDrill.level = 1;
+        render();
+      });
+      document.querySelectorAll('.weapon-rule-row').forEach(btn => {
+        btn.addEventListener('click', () => {
+          uiState.weaponDrill.level = 3;
+          uiState.weaponDrill.rule = btn.dataset.rule;
+          render();
+        });
+      });
+      document.getElementById('btn-weapon-back-2')?.addEventListener('click', () => {
+        uiState.weaponDrill.level = 2;
+        render();
+      });
+      document.querySelectorAll('.w-stage-sort').forEach(btn => {
+        btn.addEventListener('click', () => {
+          uiState.weaponDrill.sort = btn.dataset.sort;
+          render();
+        });
+      });
+    }
+
+    /**
+     * =========================================================================
+     * タブ3: ステージ別分析（ステージ → ルール → 武器）
+     * =========================================================================
+     */
+    function renderStagesTab() {
+      const matches = getFilteredMatches();
+      const drill = uiState.stageDrill;
+
+      // 階層1: ステージ一覧
+      if (drill.level === 1) {
+        const stageMap = new Map();
+        STAGES.forEach(s => stageMap.set(s, []));
+        matches.forEach(m => {
+          if (!stageMap.has(m.stage)) stageMap.set(m.stage, []);
+          stageMap.get(m.stage).push(m);
+        });
+
+        let list = Array.from(stageMap.entries()).map(([stage, mList]) => ({
+          stage,
+          stats: calcStats(mList)
+        }));
+
+        if (drill.onlyRecorded) {
+          list = list.filter(item => item.stats.validTotal > 0);
+        }
+        if (drill.search.trim()) {
+          const q = drill.search.trim().toLowerCase();
+          list = list.filter(item => item.stage.toLowerCase().includes(q));
+        }
+
+        if (drill.sort === 'recent') {
+          list.sort((a, b) => b.stats.latestTime - a.stats.latestTime);
+        } else if (drill.sort === 'winrate') {
+          list.sort((a, b) => (b.stats.winRate ?? -1) - (a.stats.winRate ?? -1));
+        } else {
+          list.sort((a, b) => a.stage.localeCompare(b.stage, 'ja'));
+        }
+
+        const listHtml = list.length === 0
+          ? `<div class="text-center py-10 text-xs text-slate-500">該当するステージがありません</div>`
+          : list.map(item => {
+              const st = item.stats;
+              const isRef = st.validTotal > 0 && st.validTotal < 5;
+              return `
+                <button data-stage="${item.stage}" class="stage-row w-full text-left bg-bgCard hover:bg-bgCardHover rounded-2xl p-3.5 border border-slate-800/90 transition flex items-center justify-between">
+                  <div>
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-sm font-bold text-white">${item.stage}</span>
+                      ${isRef ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 font-bold">参考</span>' : ''}
+                    </div>
+                    <div class="text-[10px] text-slate-400 mt-0.5">${st.validTotal > 0 ? `${st.wins}勝 ${st.losses}敗 (${st.validTotal}戦)` : '記録なし'}</div>
+                  </div>
+                  <div class="text-base font-black ${st.winRate === null ? 'text-slate-600' : (isRef ? 'text-slate-400' : (st.winRate >= 50 ? 'text-splatCyan' : 'text-splatPink'))}">
+                    ${formatWinRate(st.winRate)}
+                  </div>
+                </button>
+              `;
+            }).join('');
+
+        return `
+          <div class="space-y-3 animate-fade-in">
+            ${renderPeriodChips()}
+            <input type="text" id="stage-tab-search" value="${drill.search}" placeholder="全25ステージから検索..." class="w-full bg-bgCard border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-splatCyan">
+            <div class="flex items-center justify-between gap-1.5">
+              <div class="flex gap-1 flex-1">
+                <button data-sort="recent" class="s-sort-btn flex-1 py-1.5 rounded-xl text-[10px] font-bold border ${drill.sort === 'recent' ? 'bg-splatCyan/15 border-splatCyan text-splatCyan' : 'bg-bgCard border-slate-800 text-slate-400'}">直近順</button>
+                <button data-sort="winrate" class="s-sort-btn flex-1 py-1.5 rounded-xl text-[10px] font-bold border ${drill.sort === 'winrate' ? 'bg-splatCyan/15 border-splatCyan text-splatCyan' : 'bg-bgCard border-slate-800 text-slate-400'}">勝率順</button>
+                <button data-sort="name" class="s-sort-btn flex-1 py-1.5 rounded-xl text-[10px] font-bold border ${drill.sort === 'name' ? 'bg-splatCyan/15 border-splatCyan text-splatCyan' : 'bg-bgCard border-slate-800 text-slate-400'}">50音順</button>
+              </div>
+              <button id="btn-toggle-recorded" class="px-2.5 py-1.5 rounded-xl text-[10px] font-bold border ${drill.onlyRecorded ? 'bg-splatLime/15 border-splatLime text-splatLime' : 'bg-bgCard border-slate-800 text-slate-400'}">
+                ${drill.onlyRecorded ? '記録ありのみ' : '全25表示'}
+              </button>
+            </div>
+            <div class="space-y-2">${listHtml}</div>
+          </div>
+        `;
+      }
+
+      // 階層2: 選択ステージのルール別勝率
+      if (drill.level === 2) {
+        const sMatches = matches.filter(m => m.stage === drill.stage);
+        const totalSt = calcStats(sMatches);
+
+        const ruleListHtml = RULES.map(rule => {
+          const rm = sMatches.filter(m => m.rule === rule.id);
+          const st = calcStats(rm);
+          const isRef = st.validTotal > 0 && st.validTotal < 5;
+          const barW = st.winRate !== null ? st.winRate : 0;
+          return `
+            <button data-rule="${rule.id}" class="stage-rule-row w-full text-left bg-bgCard hover:bg-bgCardHover rounded-2xl p-3.5 border border-slate-800 transition space-y-2">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="text-sm font-black" style="color:${rule.color}">${rule.name}</span>
+                  ${isRef ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 font-bold">参考</span>' : ''}
+                </div>
+                <div class="text-right">
+                  <span class="text-base font-black text-white">${formatWinRate(st.winRate)}</span>
+                  <span class="text-[11px] text-slate-400 ml-1">(${st.wins}-${st.losses})</span>
+                </div>
+              </div>
+              <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                <div class="h-full rounded-full" style="width:${barW}%; background-color:${rule.color}"></div>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <div class="space-y-3 animate-fade-in">
+            ${renderPeriodChips()}
+            <div class="flex items-center gap-2">
+              <button id="btn-stage-back-1" class="px-3 py-1.5 rounded-xl bg-bgCard border border-slate-700 text-xs font-bold text-slate-300 hover:text-white">← 戻る</button>
+              <span class="text-xs font-black text-splatCyan truncate">${drill.stage}</span>
+            </div>
+            <div class="bg-bgCard rounded-2xl p-4 border border-slate-800 grid grid-cols-2 gap-2 text-center">
+              <div>
+                <div class="text-[10px] text-slate-400">ステージ全体勝率</div>
+                <div class="text-lg font-black text-white">${formatWinRate(totalSt.winRate)}</div>
+              </div>
+              <div>
+                <div class="text-[10px] text-slate-400">戦績</div>
+                <div class="text-sm font-bold text-slate-200 mt-1">${totalSt.wins}勝 ${totalSt.losses}敗 (${totalSt.validTotal}戦)</div>
+              </div>
+            </div>
+            <div class="text-[10px] text-slate-400 px-1">ルールをタップして武器別勝率（おすすめ武器）を確認</div>
+            <div class="space-y-2">${ruleListHtml}</div>
+          </div>
+        `;
+      }
+
+      // 階層3: 選択ステージ × ルール の武器別勝率
+      const ruleObj = getRuleObj(drill.rule);
+      const srMatches = matches.filter(m => m.stage === drill.stage && m.rule === drill.rule);
+      const wMap = new Map();
+      srMatches.forEach(m => {
+        if (!wMap.has(m.weapon)) wMap.set(m.weapon, []);
+        wMap.get(m.weapon).push(m);
+      });
+
+      let wList = Array.from(wMap.entries()).map(([weapon, mList]) => ({
+        weapon,
+        stats: calcStats(mList)
+      }));
+
+      if (drill.weaponSort === 'winrate_desc') {
+        wList.sort((a, b) => (b.stats.winRate ?? -1) - (a.stats.winRate ?? -1) || b.stats.validTotal - a.stats.validTotal);
+      } else if (drill.weaponSort === 'count_desc') {
+        wList.sort((a, b) => b.stats.validTotal - a.stats.validTotal);
+      } else {
+        wList.sort((a, b) => b.stats.totalDiff - a.stats.totalDiff);
+      }
+
+      const wHtml = wList.length === 0
+        ? `<div class="text-center py-10 text-xs text-slate-500">この条件での試合記録がありません</div>`
+        : wList.map(item => {
+            const st = item.stats;
+            const isRef = st.validTotal < 5;
+            return `
+              <div class="bg-bgCard rounded-2xl p-3.5 border border-slate-800 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-xs font-black text-white truncate">${item.weapon}</span>
+                    ${isRef ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 font-bold shrink-0">参考</span>' : ''}
+                  </div>
+                  <div class="text-[10px] text-slate-400 mt-0.5">${st.wins}勝 ${st.losses}敗 (${st.validTotal}戦) • 増減 ${formatDiff(st.totalDiff) || '0.0'}</div>
+                </div>
+                <div class="text-base font-black shrink-0 ${isRef ? 'text-slate-400' : (st.winRate >= 50 ? 'text-splatLime' : 'text-splatPink')}">
+                  ${formatWinRate(st.winRate)}
+                </div>
+              </div>
+            `;
+          }).join('');
+
+      return `
+        <div class="space-y-3 animate-fade-in">
+          ${renderPeriodChips()}
+          <div class="flex items-center gap-2">
+            <button id="btn-stage-back-2" class="px-3 py-1.5 rounded-xl bg-bgCard border border-slate-700 text-xs font-bold text-slate-300 hover:text-white shrink-0">← 戻る</button>
+            <div class="text-xs font-bold truncate">
+              <span class="text-slate-300">${drill.stage}</span>
+              <span class="text-slate-500 mx-1">›</span>
+              <span style="color:${ruleObj.color}">${ruleObj.name}</span>
+            </div>
+          </div>
+          <div class="flex gap-1.5">
+            <button data-sort="winrate_desc" class="s-weapon-sort flex-1 py-1.5 rounded-xl text-[11px] font-bold border ${drill.weaponSort === 'winrate_desc' ? 'bg-splatLime/15 border-splatLime text-splatLime' : 'bg-bgCard border-slate-800 text-slate-400'}">勝率高い順</button>
+            <button data-sort="count_desc" class="s-weapon-sort flex-1 py-1.5 rounded-xl text-[11px] font-bold border ${drill.weaponSort === 'count_desc' ? 'bg-splatCyan/15 border-splatCyan text-splatCyan' : 'bg-bgCard border-slate-800 text-slate-400'}">試合数順</button>
+            <button data-sort="diff_desc" class="s-weapon-sort flex-1 py-1.5 rounded-xl text-[11px] font-bold border ${drill.weaponSort === 'diff_desc' ? 'bg-splatPink/15 border-splatPink text-splatPink' : 'bg-bgCard border-slate-800 text-slate-400'}">増減順</button>
+          </div>
+          <div class="space-y-2">${wHtml}</div>
+        </div>
+      `;
+    }
+
+    function attachStagesEvents() {
+      attachPeriodChipEvents();
+      const searchEl = document.getElementById('stage-tab-search');
+      if (searchEl) {
+        searchEl.addEventListener('input', e => {
+          uiState.stageDrill.search = e.target.value;
+          render();
+          const newEl = document.getElementById('stage-tab-search');
+          if (newEl) { newEl.focus(); newEl.setSelectionRange(newEl.value.length, newEl.value.length); }
+        });
+      }
+      document.querySelectorAll('.s-sort-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          uiState.stageDrill.sort = btn.dataset.sort;
+          render();
+        });
+      });
+      document.getElementById('btn-toggle-recorded')?.addEventListener('click', () => {
+        uiState.stageDrill.onlyRecorded = !uiState.stageDrill.onlyRecorded;
+        render();
+      });
+      document.querySelectorAll('.stage-row').forEach(btn => {
+        btn.addEventListener('click', () => {
+          uiState.stageDrill.level = 2;
+          uiState.stageDrill.stage = btn.dataset.stage;
+          render();
+        });
+      });
+      document.getElementById('btn-stage-back-1')?.addEventListener('click', () => {
+        uiState.stageDrill.level = 1;
+        render();
+      });
+      document.querySelectorAll('.stage-rule-row').forEach(btn => {
+        btn.addEventListener('click', () => {
+          uiState.stageDrill.level = 3;
+          uiState.stageDrill.rule = btn.dataset.rule;
+          render();
+        });
+      });
+      document.getElementById('btn-stage-back-2')?.addEventListener('click', () => {
+        uiState.stageDrill.level = 2;
+        render();
+      });
+      document.querySelectorAll('.s-weapon-sort').forEach(btn => {
+        btn.addEventListener('click', () => {
+          uiState.stageDrill.weaponSort = btn.dataset.sort;
+          render();
+        });
+      });
+    }
+
+    /**
+     * =========================================================================
+     * 試合記録モーダル制御（対策A：URL.revokeObjectURLによる確実な破棄）
+     * =========================================================================
+     */
+    function clearScreenshotMemory() {
+      if (uiState.recordForm.objectUrl) {
+        URL.revokeObjectURL(uiState.recordForm.objectUrl);
+        uiState.recordForm.objectUrl = null;
+      }
+      uiState.recordForm.isZoomed = false;
+      const img = document.getElementById('screenshot-img');
+      img.src = '';
+      img.classList.remove('max-h-96');
+      img.classList.add('max-h-44');
+      document.getElementById('btn-toggle-zoom').textContent = '拡大表示';
+      document.getElementById('input-screenshot').value = '';
+      document.getElementById('screenshot-preview-box').classList.add('hidden');
+      document.getElementById('screenshot-empty').classList.remove('hidden');
+    }
+
+    function openRecordModal(triggerFilePicker = false) {
+      clearScreenshotMemory();
+      const latestMatch = appData.matches.length > 0
+        ? [...appData.matches].sort((a, b) => b.timestamp - a.timestamp)[0]
+        : null;
+
+      uiState.recordForm.rule = latestMatch ? latestMatch.rule : appData.currentSet.rule;
+      uiState.recordForm.result = 'WIN';
+      uiState.recordForm.weapon = latestMatch ? latestMatch.weapon : '';
+      uiState.recordForm.stage = latestMatch ? latestMatch.stage : '';
+
+      // フォーム初期化
+      document.getElementById('weapon-search-input').value = '';
+      document.getElementById('stage-search-input').value = '';
+      document.getElementById('toggle-set-end').checked = false;
+      document.getElementById('set-end-fields').classList.add('hidden');
+      document.getElementById('input-power-after').value = '';
+      document.getElementById('input-power-diff').value = '';
+
+      renderRecordFormParts();
+      syncPowerBeforeInput();
+
+      document.getElementById('modal-record').classList.remove('hidden');
+      if (triggerFilePicker) {
+        document.getElementById('input-screenshot').click();
+      }
+    }
+
+    function closeRecordModal() {
+      clearScreenshotMemory();
+      document.getElementById('modal-record').classList.add('hidden');
+    }
+
+    function syncPowerBeforeInput() {
+      const p = appData.currentPowers[uiState.recordForm.rule]?.power;
+      document.getElementById('input-power-before').value = (p !== null && p !== undefined) ? p : '';
+    }
+
+    function renderRecordFormParts() {
+      // ルールボタン
+      const ruleGroup = document.getElementById('record-rule-group');
+      ruleGroup.innerHTML = RULES.map(r => {
+        const active = uiState.recordForm.rule === r.id;
+        return `
+          <button type="button" data-rule="${r.id}" class="rec-rule-btn py-2.5 px-3 rounded-xl text-xs font-black border-2 transition"
+            style="${active ? `border-color:${r.color}; background-color:${r.bg}; color:${r.color}` : 'border-color:#1e293b; background-color:#181e2c; color:#94a3b8'}">
+            ${r.name}
+          </button>
+        `;
+      }).join('');
+      ruleGroup.querySelectorAll('.rec-rule-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          uiState.recordForm.rule = btn.dataset.rule;
+          renderRecordFormParts();
+          syncPowerBeforeInput();
+        });
+      });
+
+      // 勝敗ボタン
+      document.querySelectorAll('.result-btn').forEach(btn => {
+        const val = btn.dataset.result;
+        const active = uiState.recordForm.result === val;
+        btn.className = 'result-btn py-3 rounded-xl font-black text-sm border-2 transition ';
+        if (val === 'WIN') {
+          btn.className += active ? 'bg-splatLime/20 border-splatLime text-splatLime' : 'bg-bgCard border-slate-800 text-slate-400';
+        } else if (val === 'LOSE') {
+          btn.className += active ? 'bg-splatPink/20 border-splatPink text-splatPink' : 'bg-bgCard border-slate-800 text-slate-400';
+        } else {
+          btn.className += active ? 'bg-slate-700 border-slate-400 text-white text-xs' : 'bg-bgCard border-slate-800 text-slate-500 text-xs';
+        }
+      });
+
+      // 選択中バッジ
+      document.getElementById('selected-weapon-badge').textContent = uiState.recordForm.weapon || '未選択';
+      document.getElementById('selected-stage-badge').textContent = uiState.recordForm.stage || '未選択';
+
+      // 直近武器クイックボタン（上位5件）
+      const recentWeapons = [...new Set([...appData.matches].sort((a, b) => b.timestamp - a.timestamp).map(m => m.weapon))].slice(0, 5);
+      document.getElementById('quick-weapons').innerHTML = recentWeapons.map(w => `
+        <button type="button" data-w="${w}" class="quick-w-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${uiState.recordForm.weapon === w ? 'bg-splatLime text-bgBase border-splatLime' : 'bg-slate-800 text-slate-300 border-slate-700'}">${w}</button>
+      `).join('');
+      document.querySelectorAll('.quick-w-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          uiState.recordForm.weapon = btn.dataset.w;
+          renderRecordFormParts();
+        });
+      });
+
+      // 直近ステージクイックボタン（上位4件）
+      const recentStages = [...new Set([...appData.matches].sort((a, b) => b.timestamp - a.timestamp).map(m => m.stage))].slice(0, 4);
+      document.getElementById('quick-stages').innerHTML = recentStages.map(s => `
+        <button type="button" data-s="${s}" class="quick-s-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${uiState.recordForm.stage === s ? 'bg-splatCyan text-bgBase border-splatCyan' : 'bg-slate-800 text-slate-300 border-slate-700'}">${s}</button>
+      `).join('');
+      document.querySelectorAll('.quick-s-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          uiState.recordForm.stage = btn.dataset.s;
+          renderRecordFormParts();
+        });
+      });
+
+      renderWeaponDropdown();
+      renderStageDropdown();
+    }
+
+    function renderWeaponDropdown() {
+      const q = document.getElementById('weapon-search-input').value.trim().toLowerCase();
+      const filtered = getAllWeapons().filter(w => w.toLowerCase().includes(q));
+      const box = document.getElementById('weapon-list-dropdown');
+      box.innerHTML = filtered.slice(0, 30).map(w => `
+        <button type="button" data-w="${w}" class="w-opt-btn w-full text-left px-3 py-1.5 rounded-lg text-xs font-medium transition ${uiState.recordForm.weapon === w ? 'bg-splatLime/20 text-splatLime font-bold' : 'text-slate-300 hover:bg-slate-800'}">${w}</button>
+      `).join('');
+      box.querySelectorAll('.w-opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          uiState.recordForm.weapon = btn.dataset.w;
+          renderRecordFormParts();
+        });
+      });
+    }
+
+    function renderStageDropdown() {
+      const q = document.getElementById('stage-search-input').value.trim().toLowerCase();
+      const filtered = STAGES.filter(s => s.toLowerCase().includes(q));
+      const box = document.getElementById('stage-list-dropdown');
+      box.innerHTML = filtered.map(s => `
+        <button type="button" data-s="${s}" class="s-opt-btn w-full text-left px-3 py-1.5 rounded-lg text-xs font-medium transition ${uiState.recordForm.stage === s ? 'bg-splatCyan/20 text-splatCyan font-bold' : 'text-slate-300 hover:bg-slate-800'}">${s}</button>
+      `).join('');
+      box.querySelectorAll('.s-opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          uiState.recordForm.stage = btn.dataset.s;
+          renderRecordFormParts();
+        });
+      });
+    }
+
+    /**
+     * =========================================================================
+     * 履歴モーダル・設定モーダル制御
+     * =========================================================================
+     */
+    function renderHistoryModal() {
+      const box = document.getElementById('history-list-container');
+      const sorted = [...appData.matches].sort((a, b) => b.timestamp - a.timestamp);
+      if (sorted.length === 0) {
+        box.innerHTML = `<div class="text-center py-10 text-xs text-slate-500">まだ試合履歴がありません</div>`;
+        return;
+      }
+      box.innerHTML = sorted.map(m => {
+        const r = getRuleObj(m.rule);
+        const resClass = m.result === 'WIN' ? 'text-splatLime' : (m.result === 'LOSE' ? 'text-splatPink' : 'text-slate-400');
+        return `
+          <div class="bg-bgCard rounded-xl p-3 border border-slate-800 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-black ${resClass}">${m.result === 'INVALID' ? '無効' : m.result}</span>
+                <span class="text-xs font-bold text-white truncate">${m.weapon}</span>
+              </div>
+              <div class="text-[10px] text-slate-400 mt-0.5">
+                <span style="color:${r.color}" class="font-bold">${r.short}</span> • ${m.stage} • ${formatTimeAgo(m.timestamp)}
+              </div>
+              <div class="text-[10px] text-slate-500 mt-0.5">
+                パワー: ${m.powerBefore ? Number(m.powerBefore).toFixed(1) : '計測'}
+                ${typeof m.powerDiff === 'number' ? ` → ${Number(m.powerAfter).toFixed(1)} (${formatDiff(m.powerDiff)})` : ''}
+              </div>
+            </div>
+            <button data-del-id="${m.id}" class="del-match-btn p-2 rounded-lg bg-rose-950/50 text-rose-400 hover:bg-rose-900/60 transition shrink-0" title="削除">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      box.querySelectorAll('.del-match-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.delId;
+          appData.matches = appData.matches.filter(m => m.id !== id);
+          saveData();
+          renderHistoryModal();
+          render();
+          showToast('試合記録を削除しました');
+        });
+      });
+    }
+
+    function renderSettingsPowerInputs() {
+      const box = document.getElementById('settings-power-inputs');
+      box.innerHTML = RULES.map(r => {
+        const val = appData.currentPowers[r.id]?.power ?? '';
+        return `
+          <div>
+            <label class="block text-[10px] font-bold mb-1" style="color:${r.color}">${r.name}</label>
+            <input type="number" step="0.1" data-power-rule="${r.id}" value="${val}" placeholder="例: 2100.0" class="manual-power-input w-full bg-bgBase border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-splatLime">
+          </div>
+        `;
+      }).join('');
+    }
+
+    // サンプルデータ30試合投入
+    function generateSampleData() {
+      const sampleWeapons = ['スプラシューター', '52ガロン', 'ボトルガイザー', 'リッター4K', 'ジムワイパー'];
+      const sampleStages = ['ユノハナ大渓谷', 'ゴンズイ地区', 'ヤガラ市場', 'マテガイ放水路', 'キンメダイ美術館', '海女美術大学', 'リュウグウターミナル', 'デカライン高架下'];
+      const basePowers = { area: 2210.5, yagura: 2085.0, hoko: 2140.2, asari: 1995.8 };
+      const now = Date.now();
+
+      for (let i = 29; i >= 0; i--) {
+        const rule = RULES[i % 4].id;
+        const weapon = sampleWeapons[Math.floor(Math.random() * sampleWeapons.length)];
+        const stage = sampleStages[Math.floor(Math.random() * sampleStages.length)];
+        const isWin = Math.random() < 0.56;
+        const result = isWin ? 'WIN' : 'LOSE';
+        const isSetEnd = (i % 5 === 0);
+        const powerBefore = Number(basePowers[rule].toFixed(1));
+        let powerDiff = null;
+        let powerAfter = null;
+
+        if (isSetEnd) {
+          powerDiff = Number(((isWin ? 1 : -1) * (15 + Math.random() * 25)).toFixed(1));
+          powerAfter = Number((powerBefore + powerDiff).toFixed(1));
+          basePowers[rule] = powerAfter;
+          appData.currentPowers[rule] = { power: powerAfter, lastDiff: powerDiff };
+        } else if (appData.currentPowers[rule].power === null) {
+          appData.currentPowers[rule] = { power: powerBefore, lastDiff: null };
+        }
+
+        appData.matches.push({
+          id: 'sample_' + now + '_' + i,
+          timestamp: now - i * 1000 * 60 * 18,
+          rule, weapon, stage, result,
+          powerBefore, powerAfter, powerDiff, isSetEnd
+        });
+      }
+      saveData();
+      render();
+      renderSettingsPowerInputs();
+      showToast('サンプルデータ30試合を投入しました');
+    }
+
+    /**
+     * =========================================================================
+     * イベントリスナー初期登録
+     * =========================================================================
+     */
+    function initEvents() {
+      // 下部タブ切替
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          uiState.activeTab = btn.dataset.tab;
+          render();
+        });
+      });
+
+      // スクショファイル選択（対策A：オブジェクトURLで一時表示のみ）
+      document.getElementById('input-screenshot').addEventListener('change', e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        if (uiState.recordForm.objectUrl) {
+          URL.revokeObjectURL(uiState.recordForm.objectUrl);
+        }
+        const url = URL.createObjectURL(file);
+        uiState.recordForm.objectUrl = url;
+        document.getElementById('screenshot-img').src = url;
+        document.getElementById('screenshot-empty').classList.add('hidden');
+        document.getElementById('screenshot-preview-box').classList.remove('hidden');
+      });
+
+      // スクショ拡大・破棄
+      document.getElementById('btn-toggle-zoom').addEventListener('click', () => {
+        uiState.recordForm.isZoomed = !uiState.recordForm.isZoomed;
+        const img = document.getElementById('screenshot-img');
+        img.classList.toggle('max-h-96', uiState.recordForm.isZoomed);
+        img.classList.toggle('max-h-44', !uiState.recordForm.isZoomed);
+        document.getElementById('btn-toggle-zoom').textContent = uiState.recordForm.isZoomed ? '縮小表示' : '拡大表示';
+      });
+      document.getElementById('screenshot-img').addEventListener('click', () => {
+        document.getElementById('btn-toggle-zoom').click();
+      });
+      document.getElementById('btn-clear-screenshot').addEventListener('click', () => {
+        clearScreenshotMemory();
+        showToast('スクショをメモリから破棄しました');
+      });
+
+      // 勝敗ボタン
+      document.querySelectorAll('.result-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          uiState.recordForm.result = btn.dataset.result;
+          renderRecordFormParts();
+        });
+      });
+
+      // 武器・ステージ検索＆カスタム武器追加
+      document.getElementById('weapon-search-input').addEventListener('input', renderWeaponDropdown);
+      document.getElementById('stage-search-input').addEventListener('input', renderStageDropdown);
+      document.getElementById('btn-add-custom-weapon').addEventListener('click', () => {
+        const val = document.getElementById('weapon-search-input').value.trim();
+        if (!val) {
+          showToast('追加したいブキ名を入力してください');
+          return;
+        }
+        if (!appData.customWeapons.includes(val) && !DEFAULT_WEAPONS.includes(val)) {
+          appData.customWeapons.unshift(val);
+          saveData();
+        }
+        uiState.recordForm.weapon = val;
+        document.getElementById('weapon-search-input').value = '';
+        renderRecordFormParts();
+        showToast(`「${val}」を武器リストに追加しました`);
+      });
+
+      // セット終了トグル＆パワー自動計算
+      const toggleSetEnd = document.getElementById('toggle-set-end');
+      const inputBefore = document.getElementById('input-power-before');
+      const inputAfter = document.getElementById('input-power-after');
+      const inputDiff = document.getElementById('input-power-diff');
+
+      toggleSetEnd.addEventListener('change', () => {
+        document.getElementById('set-end-fields').classList.toggle('hidden', !toggleSetEnd.checked);
+      });
+
+      inputAfter.addEventListener('input', () => {
+        const b = parseFloat(inputBefore.value);
+        const a = parseFloat(inputAfter.value);
+        if (!isNaN(b) && !isNaN(a)) {
+          inputDiff.value = (a - b).toFixed(1);
+        }
+      });
+
+      inputDiff.addEventListener('input', () => {
+        const b = parseFloat(inputBefore.value);
+        const d = parseFloat(inputDiff.value);
+        if (!isNaN(b) && !isNaN(d)) {
+          inputAfter.value = (b + d).toFixed(1);
+        }
+      });
+
+      // 試合保存ボタン
+      document.getElementById('btn-save-match').addEventListener('click', () => {
+        if (!uiState.recordForm.weapon) {
+          showToast('使用武器を選択してください');
+          return;
+        }
+        if (!uiState.recordForm.stage) {
+          showToast('ステージを選択してください');
+          return;
+        }
+
+        const rule = uiState.recordForm.rule;
+        const result = uiState.recordForm.result;
+        const powerBefore = inputBefore.value !== '' ? parseFloat(inputBefore.value) : null;
+        const isSetEnd = toggleSetEnd.checked;
+        const powerAfter = (isSetEnd && inputAfter.value !== '') ? parseFloat(inputAfter.value) : null;
+        const powerDiff = (isSetEnd && inputDiff.value !== '') ? parseFloat(inputDiff.value) : null;
+
+        const match = {
+          id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          timestamp: Date.now(),
+          rule,
+          weapon: uiState.recordForm.weapon,
+          stage: uiState.recordForm.stage,
+          result,
+          powerBefore,
+          powerAfter,
+          powerDiff,
+          isSetEnd
+        };
+
+        appData.matches.push(match);
+
+        // 進行中セットの更新
+        if (appData.currentSet.rule !== rule) {
+          appData.currentSet = { rule, wins: 0, losses: 0 };
+        }
+        if (result === 'WIN') appData.currentSet.wins++;
+        if (result === 'LOSE') appData.currentSet.losses++;
+
+        if (isSetEnd || appData.currentSet.wins >= 3 || appData.currentSet.losses >= 3) {
+          if (isSetEnd) {
+            appData.currentSet.wins = 0;
+            appData.currentSet.losses = 0;
+          }
+        }
+
+        // 現在Xパワーの自動更新
+        if (isSetEnd && powerAfter !== null) {
+          appData.currentPowers[rule] = { power: powerAfter, lastDiff: powerDiff };
+        } else if (powerBefore !== null && appData.currentPowers[rule].power === null) {
+          appData.currentPowers[rule].power = powerBefore;
+        }
+
+        saveData();
+        closeRecordModal(); // ここでURL.revokeObjectURL()が実行され画像破棄
+        render();
+        showToast('試合を記録しました（画像は自動破棄）');
+      });
+
+      document.getElementById('btn-close-record').addEventListener('click', closeRecordModal);
+
+      // 履歴モーダル
+      document.getElementById('btn-open-history').addEventListener('click', () => {
+        renderHistoryModal();
+        document.getElementById('modal-history').classList.remove('hidden');
+      });
+      document.getElementById('btn-close-history').addEventListener('click', () => {
+        document.getElementById('modal-history').classList.add('hidden');
+      });
+
+      // 設定モーダル
+      document.getElementById('btn-open-settings').addEventListener('click', () => {
+        renderSettingsPowerInputs();
+        document.getElementById('reset-confirm-box').classList.add('hidden');
+        document.getElementById('btn-request-reset').classList.remove('hidden');
+        document.getElementById('modal-settings').classList.remove('hidden');
+      });
+      document.getElementById('btn-close-settings').addEventListener('click', () => {
+        document.getElementById('modal-settings').classList.add('hidden');
+      });
+
+      // 手動パワー保存
+      document.getElementById('btn-save-manual-powers').addEventListener('click', () => {
+        document.querySelectorAll('.manual-power-input').forEach(inp => {
+          const r = inp.dataset.powerRule;
+          const val = inp.value !== '' ? parseFloat(inp.value) : null;
+          appData.currentPowers[r].power = val;
+        });
+        saveData();
+        render();
+        showToast('現在Xパワーを更新しました');
+      });
+
+      // サンプルデータ投入
+      document.getElementById('btn-load-sample').addEventListener('click', generateSampleData);
+
+      // JSON書き出し
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `spla3_xmatch_backup_${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('JSONファイルを書き出しました');
+      });
+
+      // JSONコピー（document.execCommandを使用）
+      document.getElementById('btn-copy-json').addEventListener('click', () => {
+        const ta = document.createElement('textarea');
+        ta.value = JSON.stringify(appData);
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('JSONデータをクリップボードにコピーしました');
+        } catch (e) {
+          showToast('コピーに失敗しました');
+        }
+        document.body.removeChild(ta);
+      });
+
+      // JSON読み込み
+      document.getElementById('input-import-json').addEventListener('change', e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (!Array.isArray(parsed.matches)) throw new Error('Invalid format');
+            appData = { ...appData, ...parsed };
+            saveData();
+            render();
+            renderSettingsPowerInputs();
+            showToast(`バックアップを読み込みました（${appData.matches.length}試合）`);
+          } catch (err) {
+            showToast('JSONファイルの形式が正しくありません');
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      // 全データ初期化（カスタム確認UI）
+      document.getElementById('btn-request-reset').addEventListener('click', () => {
+        document.getElementById('btn-request-reset').classList.add('hidden');
+        document.getElementById('reset-confirm-box').classList.remove('hidden');
+      });
+      document.getElementById('btn-cancel-reset').addEventListener('click', () => {
+        document.getElementById('reset-confirm-box').classList.add('hidden');
+        document.getElementById('btn-request-reset').classList.remove('hidden');
+      });
+      document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+        appData = {
+          matches: [],
+          currentPowers: {
+            area: { power: null, lastDiff: null },
+            yagura: { power: null, lastDiff: null },
+            hoko: { power: null, lastDiff: null },
+            asari: { power: null, lastDiff: null }
+          },
+          currentSet: { rule: 'area', wins: 0, losses: 0 },
+          customWeapons: []
+        };
+        saveData();
+        render();
+        renderSettingsPowerInputs();
+        document.getElementById('reset-confirm-box').classList.add('hidden');
+        document.getElementById('btn-request-reset').classList.remove('hidden');
+        showToast('すべてのデータを初期化しました');
+      });
+    }
+
+    // アプリ起動
+    window.addEventListener('DOMContentLoaded', () => {
+      loadData();
+      initEvents();
+      render();
+    });
+  </script>
+</body>
+</html>

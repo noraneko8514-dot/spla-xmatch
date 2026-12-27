@@ -33,7 +33,6 @@
     }
   </script>
   <style>
-    /* カスタムスクロールバーと基本スタイル */
     body {
       background-color: #0f1219;
       color: #f1f5f9;
@@ -52,24 +51,15 @@
       background: #2b354b;
       border-radius: 9999px;
     }
-    /* タブバーの安全な下部余白 */
     .pb-safe {
       padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 5.5rem);
     }
     .bottom-nav-safe {
       padding-bottom: env(safe-area-inset-bottom, 0px);
     }
-    /* スプラ風ネオングロー */
     .glow-lime {
       box-shadow: 0 0 18px rgba(210, 250, 0, 0.22);
     }
-    .glow-cyan {
-      box-shadow: 0 0 15px rgba(0, 229, 255, 0.18);
-    }
-    .glow-pink {
-      box-shadow: 0 0 15px rgba(255, 46, 136, 0.18);
-    }
-    /* アニメーション */
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
@@ -77,11 +67,20 @@
     .animate-fade-in {
       animation: fadeIn 0.2s ease-out forwards;
     }
+    /* number入力欄のスピンボタン非表示 */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
   </style>
 </head>
 <body class="min-h-screen flex justify-center bg-[#090b10]">
 
-  <!-- メインアプリコンテナ（スマホ縦画面最適化） -->
+  <!-- メインアプリコンテナ -->
   <div class="w-full max-w-md min-h-screen bg-bgBase relative flex flex-col shadow-2xl border-x border-slate-800/60">
 
     <!-- ヘッダー -->
@@ -106,9 +105,7 @@
     </header>
 
     <!-- メインコンテンツエリア -->
-    <main id="main-content" class="flex-1 px-4 pt-4 pb-safe overflow-y-auto">
-      <!-- JavaScriptで各タブの画面をレンダリング -->
-    </main>
+    <main id="main-content" class="flex-1 px-4 pt-4 pb-safe overflow-y-auto"></main>
 
     <!-- 下部3タブナビゲーション -->
     <nav class="fixed bottom-0 w-full max-w-md z-30 bg-bgCard/95 backdrop-blur-md border-t border-slate-800 bottom-nav-safe">
@@ -133,7 +130,6 @@
          ========================================== -->
     <div id="modal-record" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center">
       <div class="w-full max-w-md bg-bgBase border-t sm:border border-slate-700/80 rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl animate-fade-in">
-        <!-- モーダルヘッダー -->
         <div class="px-5 py-3.5 bg-bgCard border-b border-slate-800 flex items-center justify-between shrink-0">
           <h2 class="text-base font-black text-white flex items-center gap-2">
             <span class="w-2.5 h-2.5 rounded-full bg-splatLime"></span>
@@ -144,7 +140,6 @@
           </button>
         </div>
 
-        <!-- モーダル本体（スクロール可能） -->
         <div class="p-4 overflow-y-auto space-y-5 flex-1">
           <!-- スクショ一時プレビューエリア（対策A） -->
           <div class="bg-bgCard rounded-2xl p-3 border border-slate-700/60">
@@ -178,9 +173,7 @@
           <!-- ルール選択 -->
           <div>
             <label class="block text-xs font-bold text-slate-400 mb-2">ルール</label>
-            <div id="record-rule-group" class="grid grid-cols-2 gap-2">
-              <!-- JSで生成 -->
-            </div>
+            <div id="record-rule-group" class="grid grid-cols-2 gap-2"></div>
           </div>
 
           <!-- 勝敗選択 -->
@@ -200,14 +193,12 @@
               <label class="text-xs font-bold text-slate-300">使用武器</label>
               <span id="selected-weapon-badge" class="text-xs font-black text-splatLime truncate max-w-[65%]">未選択</span>
             </div>
-            <!-- 直近使用クイックボタン -->
             <div id="quick-weapons" class="flex flex-wrap gap-1.5 mb-2.5"></div>
-            <!-- 検索＆カスタム追加 -->
             <div class="flex gap-1.5 mb-2">
-              <input type="text" id="weapon-search-input" placeholder="ブキ名で検索（例: スプラ、ボトル...）" class="flex-1 bg-bgBase border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-splatLime">
+              <input type="text" id="weapon-search-input" placeholder="ブキ名で検索（例: 52、竹、ヒッセンASH...）" class="flex-1 bg-bgBase border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-splatLime">
               <button type="button" id="btn-add-custom-weapon" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-splatCyan whitespace-nowrap border border-slate-700">+追加</button>
             </div>
-            <div id="weapon-list-dropdown" class="max-h-32 overflow-y-auto space-y-1 pr-1"></div>
+            <div id="weapon-list-dropdown" class="max-h-40 overflow-y-auto space-y-1 pr-1"></div>
           </div>
 
           <!-- ステージ選択 -->
@@ -216,10 +207,9 @@
               <label class="text-xs font-bold text-slate-300">ステージ</label>
               <span id="selected-stage-badge" class="text-xs font-black text-splatCyan truncate max-w-[65%]">未選択</span>
             </div>
-            <!-- 直近使用クイックボタン -->
             <div id="quick-stages" class="flex flex-wrap gap-1.5 mb-2.5"></div>
             <input type="text" id="stage-search-input" placeholder="ステージ名で検索..." class="w-full bg-bgBase border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-splatCyan mb-2">
-            <div id="stage-list-dropdown" class="max-h-32 overflow-y-auto space-y-1 pr-1"></div>
+            <div id="stage-list-dropdown" class="max-h-36 overflow-y-auto space-y-1 pr-1"></div>
           </div>
 
           <!-- Xパワー入力エリア -->
@@ -229,7 +219,6 @@
               <input type="number" step="0.1" id="input-power-before" placeholder="例: 2150.4" class="w-full bg-bgBase border border-slate-700 rounded-xl px-3 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-splatLime">
             </div>
 
-            <!-- セット終了トグル -->
             <div class="pt-2 border-t border-slate-800">
               <label class="flex items-center justify-between cursor-pointer">
                 <div>
@@ -254,7 +243,6 @@
           </div>
         </div>
 
-        <!-- モーダルフッター -->
         <div class="p-4 bg-bgCard border-t border-slate-800 shrink-0">
           <button id="btn-save-match" class="w-full py-3.5 rounded-2xl bg-splatLime text-bgBase font-black text-sm tracking-wide hover:brightness-110 active:scale-[0.98] transition glow-lime">
             この内容で記録を保存（画像は自動破棄）
@@ -264,136 +252,90 @@
     </div>
 
     <!-- ==========================================
-         モーダル4: イカリング3 AI自動読み取り・一括確認モーダル
+         モーダル2: 1タップ記録用 セット終了パワー更新モーダル
          ========================================== -->
-    <div id="modal-ai-import" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center">
-      <div class="w-full max-w-md bg-bgBase border-t sm:border border-slate-700/80 rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl animate-fade-in">
-        <div class="px-5 py-3.5 bg-bgCard border-b border-slate-800 flex items-center justify-between shrink-0">
-          <h2 class="text-base font-black text-white flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-splatCyan"></span>
-            AI読み取り結果の確認・一括登録
-          </h2>
-          <button id="btn-close-ai-import" class="p-1.5 rounded-xl bg-slate-800 text-slate-400 hover:text-white transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-          </button>
-        </div>
-
-        <!-- ローディング表示 -->
-        <div id="ai-loading-view" class="hidden p-8 flex flex-col items-center justify-center text-center space-y-4">
-          <div class="w-12 h-12 rounded-full border-4 border-slate-700 border-t-splatCyan animate-spin"></div>
-          <div>
-            <p class="text-sm font-black text-white">イカリング3の画像を解析中...</p>
-            <p id="ai-loading-status" class="text-xs text-slate-400 mt-1">画像を最適化してGemini APIへ送信しています</p>
-          </div>
-        </div>
-
-        <!-- 結果確認＆一括修正エリア -->
-        <div id="ai-result-view" class="hidden flex-1 overflow-y-auto p-4 space-y-4">
-          <!-- スクショ一時サムネイル（保存後自動破棄） -->
-          <div class="bg-bgCard rounded-2xl p-3 border border-slate-800">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-[11px] font-bold text-splatCyan">読み込んだスクショ（保存後に自動破棄）</span>
-              <span id="ai-image-count" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">0枚</span>
-            </div>
-            <div id="ai-thumbnails" class="flex gap-2 overflow-x-auto pb-1"></div>
-          </div>
-
-          <!-- 全試合の武器をまとめて変更バー -->
-          <div class="bg-bgCard rounded-2xl p-3.5 border border-splatLime/30 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-black text-splatLime">全試合の武器をまとめて変更</span>
-              <span class="text-[10px] text-slate-400">アイコン誤認時に便利</span>
-            </div>
-            <div class="flex gap-2">
-              <select id="ai-bulk-weapon-select" class="flex-1 bg-bgBase border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-splatLime">
-                <!-- JSで生成 -->
-              </select>
-              <button type="button" id="btn-apply-bulk-weapon" class="px-3.5 py-2 rounded-xl bg-splatLime text-bgBase text-xs font-black whitespace-nowrap hover:brightness-110 transition">一括適用</button>
-            </div>
-          </div>
-
-          <!-- 抽出された試合カード一覧 -->
-          <div class="flex items-center justify-between px-1">
-            <span class="text-xs font-bold text-slate-300">抽出された試合一覧</span>
-            <button type="button" id="btn-ai-toggle-all" class="text-[11px] font-bold text-splatCyan hover:underline">全選択/解除</button>
-          </div>
-          <div id="ai-matches-list" class="space-y-3"></div>
-        </div>
-
-        <div id="ai-footer-view" class="hidden p-4 bg-bgCard border-t border-slate-800 shrink-0">
-          <button id="btn-save-ai-matches" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-splatLime to-splatCyan text-bgBase font-black text-sm tracking-wide hover:brightness-110 active:scale-[0.98] transition glow-lime">
-            チェックした試合をまとめて保存（画像は自動破棄）
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- ==========================================
-         モーダル5: セット終了・Xパワー変動入力ポップアップ
-         ========================================== -->
-    <div id="modal-set-end" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="modal-set-finish" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
       <div class="w-full max-w-sm bg-bgBase border border-slate-700/80 rounded-3xl overflow-hidden shadow-2xl animate-fade-in">
-        <div class="px-5 py-4 bg-bgCard border-b border-slate-800 flex items-center justify-between">
+        <div class="px-5 py-3.5 bg-bgCard border-b border-slate-800 flex items-center justify-between">
           <h2 class="text-sm font-black text-splatLime flex items-center gap-2">
-            <span>🏁</span> セット終了！Xパワーを更新
+            セット終了！Xパワーを更新
           </h2>
-          <button id="btn-close-set-end" class="p-1 rounded-lg bg-slate-800 text-slate-400 hover:text-white">
+          <button id="btn-close-set-finish" class="p-1 rounded-lg bg-slate-800 text-slate-400 hover:text-white">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
           </button>
         </div>
         <div class="p-4 space-y-3.5">
-          <p id="set-end-summary" class="text-xs text-slate-300 font-bold bg-bgCard p-3 rounded-xl border border-slate-800"></p>
+          <div id="set-finish-summary" class="text-xs font-bold text-slate-300 bg-bgCard rounded-xl p-3 border border-slate-800"></div>
           <div>
-            <label class="block text-[11px] font-bold text-slate-400 mb-1">セット開始時のXパワー</label>
-            <input type="number" step="0.1" id="set-end-power-before" placeholder="例: 2150.0" class="w-full bg-bgCard border border-slate-700 rounded-xl px-3 py-2 text-sm font-bold text-slate-200 focus:outline-none focus:border-splatCyan">
+            <label class="block text-[11px] font-bold text-slate-400 mb-1">変動前のXパワー</label>
+            <input type="number" step="0.1" id="sf-power-before" placeholder="例: 2150.0" class="w-full bg-bgCard border border-slate-700 rounded-xl px-3 py-2 text-sm font-bold text-white focus:outline-none focus:border-splatLime">
           </div>
           <div class="grid grid-cols-2 gap-2.5">
             <div>
               <label class="block text-[11px] font-bold text-slate-400 mb-1">変動後のXパワー</label>
-              <input type="number" step="0.1" id="set-end-power-after" placeholder="例: 2178.4" class="w-full bg-bgCard border border-slate-700 rounded-xl px-3 py-2 text-sm font-bold text-splatLime focus:outline-none focus:border-splatLime">
+              <input type="number" step="0.1" id="sf-power-after" placeholder="例: 2175.4" class="w-full bg-bgCard border border-slate-700 rounded-xl px-3 py-2 text-sm font-bold text-splatLime focus:outline-none focus:border-splatLime">
             </div>
             <div>
-              <label class="block text-[11px] font-bold text-slate-400 mb-1">パワー増減 (+/-)</label>
-              <input type="number" step="0.1" id="set-end-power-diff" placeholder="例: +28.4" class="w-full bg-bgCard border border-slate-700 rounded-xl px-3 py-2 text-sm font-bold text-splatCyan focus:outline-none focus:border-splatCyan">
+              <label class="block text-[11px] font-bold text-slate-400 mb-1">増減 (+/-)</label>
+              <input type="number" step="0.1" id="sf-power-diff" placeholder="例: +25.4" class="w-full bg-bgCard border border-slate-700 rounded-xl px-3 py-2 text-sm font-bold text-splatCyan focus:outline-none focus:border-splatCyan">
             </div>
           </div>
-          <div class="pt-2 flex gap-2">
-            <button id="btn-skip-set-end" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-xs font-bold text-slate-300 hover:bg-slate-700">あとで入力</button>
-            <button id="btn-confirm-set-end" class="flex-[2] py-2.5 rounded-xl bg-splatLime text-bgBase text-xs font-black hover:brightness-110">更新してセットをリセット</button>
+          <div class="flex gap-2 pt-1">
+            <button id="btn-sf-skip" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 transition">スキップ</button>
+            <button id="btn-sf-save" class="flex-1 py-2.5 rounded-xl bg-splatLime text-bgBase text-xs font-black hover:brightness-110 transition">パワーを反映</button>
           </div>
         </div>
       </div>
     </div>
 
     <!-- ==========================================
-         モーダル6: APIキー未設定時の案内モーダル
+         モーダル3: 1タップ高速記録 設定モーダル
          ========================================== -->
-    <div id="modal-no-apikey" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-      <div class="w-full max-w-sm bg-bgBase border border-slate-700/80 rounded-3xl overflow-hidden shadow-2xl animate-fade-in">
-        <div class="p-5 space-y-4">
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-2xl bg-splatCyan/15 text-splatCyan flex items-center justify-center shrink-0">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path></svg>
+    <div id="modal-quick-config" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center">
+      <div class="w-full max-w-md bg-bgBase border-t sm:border border-slate-700/80 rounded-t-3xl sm:rounded-3xl max-h-[88vh] flex flex-col overflow-hidden shadow-2xl animate-fade-in">
+        <div class="px-5 py-3.5 bg-bgCard border-b border-slate-800 flex items-center justify-between shrink-0">
+          <h2 class="text-base font-black text-white">1タップ記録の設定</h2>
+          <button id="btn-close-quick-config" class="p-1.5 rounded-xl bg-slate-800 text-slate-400 hover:text-white transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+          </button>
+        </div>
+        <div class="p-4 overflow-y-auto space-y-4 flex-1">
+          <!-- ルール -->
+          <div>
+            <label class="block text-xs font-bold text-slate-400 mb-2">現在のルール</label>
+            <div id="qc-rule-group" class="grid grid-cols-2 gap-2"></div>
+          </div>
+          <!-- 使用武器 -->
+          <div class="bg-bgCard rounded-2xl p-3 border border-slate-800">
+            <div class="flex items-center justify-between mb-2">
+              <label class="text-xs font-bold text-slate-300">使用武器</label>
+              <span id="qc-weapon-badge" class="text-xs font-black text-splatLime truncate max-w-[65%]">未選択</span>
+            </div>
+            <input type="text" id="qc-weapon-search" placeholder="ブキ名で検索..." class="w-full bg-bgBase border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-splatLime mb-2">
+            <div id="qc-weapon-list" class="max-h-36 overflow-y-auto space-y-1 pr-1"></div>
+          </div>
+          <!-- 開催ステージA / B -->
+          <div class="grid grid-cols-1 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-400 mb-1">ステージA</label>
+              <select id="qc-stage-a" class="w-full bg-bgCard border border-slate-700 rounded-xl px-3 py-2.5 text-xs font-bold text-white focus:outline-none focus:border-splatCyan"></select>
             </div>
             <div>
-              <h3 class="text-sm font-black text-white">Gemini APIキーが未設定です</h3>
-              <p class="text-[11px] text-slate-400 mt-0.5">AI自動読み取りを使うには無料のAPIキー登録が必要です</p>
+              <label class="block text-xs font-bold text-slate-400 mb-1">ステージB</label>
+              <select id="qc-stage-b" class="w-full bg-bgCard border border-slate-700 rounded-xl px-3 py-2.5 text-xs font-bold text-white focus:outline-none focus:border-splatCyan"></select>
             </div>
           </div>
-          <p class="text-xs text-slate-300 leading-relaxed bg-bgCard p-3 rounded-xl border border-slate-800">
-            Google AI Studioで無料発行できるAPIキーを設定画面に入力すると、イカリング3のスクショから複数試合を一括で読み取れます。（キーはこの端末内にのみ保存されます）
-          </p>
-          <div class="space-y-2">
-            <button id="btn-go-settings-apikey" class="w-full py-3 rounded-xl bg-splatCyan text-bgBase text-xs font-black hover:brightness-110 transition">設定画面でAPIキーを登録する</button>
-            <button id="btn-fallback-manual" class="w-full py-2.5 rounded-xl bg-bgCard border border-slate-700 text-xs font-bold text-slate-200 hover:bg-bgCardHover transition">APIキーなしで手入力（スクショ見ながら記録）</button>
-            <button id="btn-close-no-apikey" class="w-full py-2 text-xs font-bold text-slate-500 hover:text-slate-300">閉じる</button>
-          </div>
+        </div>
+        <div class="p-4 bg-bgCard border-t border-slate-800 shrink-0">
+          <button id="btn-save-quick-config" class="w-full py-3 rounded-2xl bg-splatCyan text-bgBase font-black text-sm hover:brightness-110 transition">
+            このスケジュールで設定
+          </button>
         </div>
       </div>
     </div>
 
     <!-- ==========================================
-         モーダル2: 試合履歴モーダル
+         モーダル4: 試合履歴モーダル
          ========================================== -->
     <div id="modal-history" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center">
       <div class="w-full max-w-md bg-bgBase border-t sm:border border-slate-700/80 rounded-t-3xl sm:rounded-3xl max-h-[88vh] flex flex-col overflow-hidden shadow-2xl animate-fade-in">
@@ -403,14 +345,12 @@
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
           </button>
         </div>
-        <div id="history-list-container" class="p-4 overflow-y-auto space-y-2.5 flex-1">
-          <!-- JSで生成 -->
-        </div>
+        <div id="history-list-container" class="p-4 overflow-y-auto space-y-2.5 flex-1"></div>
       </div>
     </div>
 
     <!-- ==========================================
-         モーダル3: 設定・データ管理モーダル
+         モーダル5: 設定・データ管理モーダル
          ========================================== -->
     <div id="modal-settings" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center">
       <div class="w-full max-w-md bg-bgBase border-t sm:border border-slate-700/80 rounded-t-3xl sm:rounded-3xl max-h-[88vh] flex flex-col overflow-hidden shadow-2xl animate-fade-in">
@@ -422,53 +362,18 @@
         </div>
 
         <div class="p-4 overflow-y-auto space-y-5 flex-1">
-          <!-- Gemini AI 自動読み取り設定 -->
-          <div class="bg-bgCard rounded-2xl p-4 border border-splatCyan/40 space-y-3">
-            <div class="flex items-center justify-between">
-              <h3 class="text-xs font-black text-splatCyan uppercase tracking-wider">Gemini AI 自動読み取り設定</h3>
-              <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-[10px] font-bold text-splatLime underline">キーを無料取得 ↗</a>
-            </div>
-            <p class="text-[11px] text-slate-400">APIキーはこの端末内にのみ保存され、JSONバックアップには含まれません。</p>
-
-            <div>
-              <label class="block text-[10px] font-bold text-slate-300 mb-1">Gemini APIキー</label>
-              <div class="flex gap-1.5">
-                <input type="password" id="input-gemini-apikey" placeholder="AIzaSy..." class="flex-1 bg-bgBase border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-splatCyan">
-                <button type="button" id="btn-toggle-apikey-vis" class="px-3 py-2 rounded-xl bg-slate-800 text-[11px] font-bold text-slate-300 border border-slate-700">表示</button>
-              </div>
-            </div>
-
-            <div>
-              <label class="block text-[10px] font-bold text-slate-300 mb-1">使用モデル</label>
-              <select id="select-gemini-model" class="w-full bg-bgBase border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-splatCyan">
-                <option value="gemini-helium">gemini-helium（デフォルト・推奨）</option>
-                <option value="gemini-3.8-flash">gemini-3.8-flash</option>
-                <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
-                <option value="custom">カスタムモデルIDを手入力...</option>
-              </select>
-              <input type="text" id="input-custom-model" placeholder="例: gemini-2.5-flash" class="hidden mt-2 w-full bg-bgBase border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-splatCyan">
-            </div>
-
-            <div class="grid grid-cols-2 gap-2 pt-1">
-              <button type="button" id="btn-save-ai-config" class="py-2.5 rounded-xl bg-splatCyan text-bgBase text-xs font-black hover:brightness-110 transition">AI設定を保存</button>
-              <button type="button" id="btn-test-ai-key" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white border border-slate-700 transition">APIキー接続テスト</button>
-            </div>
-            <div id="ai-test-result" class="hidden text-[11px] font-bold p-2.5 rounded-xl"></div>
-          </div>
-
           <!-- 4ルールの現在Xパワー手動設定 -->
           <div class="bg-bgCard rounded-2xl p-4 border border-slate-800 space-y-3">
             <h3 class="text-xs font-black text-splatLime uppercase tracking-wider">現在Xパワーの手動設定</h3>
-            <div id="settings-power-inputs" class="grid grid-cols-2 gap-2.5">
-              <!-- JSで生成 -->
-            </div>
+            <p class="text-[10px] text-slate-400">ホーム画面の数値部分を直接タップして入力することもできます。</p>
+            <div id="settings-power-inputs" class="grid grid-cols-2 gap-2.5"></div>
             <button id="btn-save-manual-powers" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white border border-slate-700 transition">現在パワーを保存</button>
           </div>
 
           <!-- 動作確認用サンプルデータ -->
           <div class="bg-bgCard rounded-2xl p-4 border border-slate-800 space-y-2.5">
             <h3 class="text-xs font-black text-splatCyan uppercase tracking-wider">動作確認・デモ</h3>
-            <p class="text-[11px] text-slate-400">グラフや武器別・ステージ別勝率の挙動をすぐ確認できるよう、30試合分のリアルなダミーデータを追加します。</p>
+            <p class="text-[11px] text-slate-400">勝率集計の挙動をすぐ確認できるよう、30試合分のダミーデータを追加します。</p>
             <button id="btn-load-sample" class="w-full py-2.5 rounded-xl bg-splatCyan/15 hover:bg-splatCyan/25 text-splatCyan border border-splatCyan/40 text-xs font-black transition">
               サンプルデータ（30試合）を投入
             </button>
@@ -516,7 +421,7 @@
   <script>
     /**
      * =========================================================================
-     * マスターデータ定義（ルール・全25ステージ・主要ブキ）
+     * マスターデータ定義（ルール・全25ステージ・全ブキ）
      * =========================================================================
      */
     const RULES = [
@@ -526,7 +431,6 @@
       { id: 'asari', name: 'ガチアサリ', short: 'アサリ', color: '#a855f7', bg: 'rgba(168, 85, 247, 0.14)' }
     ];
 
-    // スプラトゥーン3 全25ステージ（ユノハナ大渓谷〜リュウグウターミナル、デカライン高架下）
     const STAGES = [
       'ユノハナ大渓谷', 'ゴンズイ地区', 'ヤガラ市場', 'マテガイ放水路', 'ナメロウ金属',
       'マサバ海峡大橋', 'キンメダイ美術館', 'マヒマヒリゾート＆スパ', '海女美術大学', 'チョウザメ造船',
@@ -535,44 +439,102 @@
       'バイガイ亭', 'ネギトロ炭鉱', 'カジキ空港', 'リュウグウターミナル', 'デカライン高架下'
     ];
 
-    // スプラトゥーン3 主要ブキ＆バンカラコレクション等
+    // スプラトゥーン3 全ブキ一覧（ご指定の追加ブキ・誤字修正を完全反映）
     const DEFAULT_WEAPONS = [
+      // シューター
       'スプラシューター', 'スプラシューターコラボ', 'スプラシューター煌',
-      'わかばシューター', 'もみじシューター', 'シャープマーカー', 'シャープマーカーネオ',
-      'プロモデラーMG', 'プロモデラーRG', 'ボールドマーカー', 'ボールドマーカーネオ',
-      '52ガロン', '52ガロンデコ', '96ガロン', '96ガロンデコ',
-      'N-ZAP85', 'N-ZAP89', 'プライムシューター', 'プライムシューターコラボ',
-      'ジェットスイーパー', 'ジェットスイーパーカスタム', 'ボトルガイザー', 'ボトルガイザーフォイル',
-      'スペースシューター', 'スペースシューターコラボ', 'L3リールガン', 'H3リールガン',
-      'スプラローラー', 'スプラローラーコラボ', 'カーボンローラー', 'カーボンローラーデコ',
-      'ダイナモローラー', 'ダイナモローラーテスラ', 'ヴァリアブルローラー', 'ワイドローラー',
-      'スプラチャージャー', 'スプラチャージャーコラボ', 'リッター4K', 'リッター4Kカスタム',
-      'スクイックリンα', 'スクイックリンβ', '竹筒銃・甲', 'R-PEN/5H', 'ソイチューバー',
-      'バケットスロッシャー', 'バケットスロッシャーデコ', 'ヒッセン', 'ヒッセン・ヒュー',
-      'スクリュースロッシャー', 'オーバーフロッシャー', 'エクスプロッシャー', 'モップリン',
-      'バレルスピナー', 'バレルスピナーデコ', 'ハイドラント', 'ハイドラントカスタム',
-      'クーゲルシュライバー', 'クーゲルシュライバー・ヒュー', 'ノーチラス47', 'イグザミナー',
-      'スプラマニューバー', 'スプラマニューバーコラボ', 'デュアルスイーパー', 'デュアルスイーパーカスタム',
-      'クアッドホッパーブラック', 'クアッドホッパーホワイト', 'ケルビン525', 'ガエンFF',
-      'パラシェルター', 'キャンピングシェルター', 'スパイガジェット', '24式張替傘・甲',
-      'ホットブラスター', 'ホットブラスターカスタム', 'ロングブラスター', 'ロングブラスターカスタム',
-      'ノヴァブラスター', 'ノヴァブラスターネオ', 'ラピッドブラスター', 'Rブラスターエリート',
-      'クラッシュブラスター', 'S-BLAST92', 'S-BLAST91',
-      'パブロ', 'ホクサイ', 'フィンセント',
-      'ドライブワイパー', 'ドライブワイパーデコ', 'ジムワイパー', 'ジムワイパー・ヒュー', 'デンタルワイパーミント',
-      'トライストリンガー', 'トライストリンガーコラボ', 'LACT-450', 'フルイドV'
+      'わかばシューター', 'もみじシューター',
+      'シャープマーカー', 'シャープマーカーネオ', 'シャープマーカーGECK',
+      'プロモデラーMG', 'プロモデラーRG', 'プロモデラー彩',
+      'ボールドマーカー', 'ボールドマーカーネオ',
+      '.52ガロン', '.52ガロンデコ',
+      '.96ガロン', '.96ガロンデコ', '.96ガロン爪',
+      'N-ZAP85', 'N-ZAP89',
+      'プライムシューター', 'プライムシューターコラボ', 'プライムシューターFRZN',
+      'ジェットスイーパー', 'ジェットスイーパーカスタム', 'ジェットスイーパーCOBR',
+      'ボトルガイザー', 'ボトルガイザーフォイル',
+      'スペースシューター', 'スペースシューターコラボ',
+      'L3リールガン', 'L3リールガンD', 'L3リールガン箔',
+      'H3リールガン', 'H3リールガンD', 'H3リールガンSNAK',
+      // ローラー
+      'スプラローラー', 'スプラローラーコラボ',
+      'カーボンローラー', 'カーボンローラーデコ', 'カーボンローラーANGL',
+      'ダイナモローラー', 'ダイナモローラーテスラ', 'ダイナモローラー冥',
+      'ヴァリアブルローラー', 'ヴァリアブルローラーフォイル',
+      'ワイドローラー', 'ワイドローラーコラボ', 'ワイドローラー惑',
+      // チャージャー
+      'スプラチャージャー', 'スプラチャージャーコラボ', 'スプラチャージャーFRST',
+      'スプラスコープ', 'スプラスコープコラボ', 'スプラスコープFRST',
+      'リッター4K', 'リッター4Kカスタム',
+      '4Kスコープ', '4Kスコープカスタム',
+      'スクイックリンα', 'スクイックリンβ',
+      '14式竹筒銃・甲', '14式竹筒銃・乙',
+      'R-PEN/5H', 'R-PEN/5B',
+      'ソイチューバー', 'ソイチューバーカスタム',
+      // スロッシャー
+      'バケットスロッシャー', 'バケットスロッシャーデコ',
+      'ヒッセン', 'ヒッセン・ヒュー', 'ヒッセン・ASH',
+      'スクリュースロッシャー', 'スクリュースロッシャーネオ',
+      'オーバーフロッシャー', 'オーバーフロッシャーデコ',
+      'エクスプロッシャー', 'エクスプロッシャーカスタム',
+      'モップリン', 'モップリンD', 'モップリン角',
+      // スピナー
+      'バレルスピナー', 'バレルスピナーデコ',
+      'ハイドラント', 'ハイドラントカスタム', 'ハイドラント圧',
+      'クーゲルシュライバー', 'クーゲルシュライバー・ヒュー',
+      'ノーチラス47', 'ノーチラス79',
+      'イグザミナー', 'イグザミナーヒュー',
+      // マニューバー
+      'スプラマニューバー', 'スプラマニューバーコラボ', 'スプラマニューバー耀',
+      'デュアルスイーパー', 'デュアルスイーパーカスタム', 'デュアルスイーパー蹄',
+      'クアッドホッパーブラック', 'クアッドホッパーホワイト',
+      'ケルビン525', 'ケルビン525デコ',
+      'ガエンFF', 'ガエンFFカスタム',
+      // シェルター
+      'パラシェルター', 'パラシェルターソレーラー',
+      'キャンピングシェルター', 'キャンピングシェルターソレーラー', 'キャンピングシェルターCREM',
+      'スパイガジェット', 'スパイガジェットソレーラ', 'スパイガジェット繚',
+      '24式張替傘・甲', '24式張替傘・乙',
+      // ブラスター
+      'ホットブラスター', 'ホットブラスターカスタム', 'ホットブラスター艶',
+      'ロングブラスター', 'ロングブラスターカスタム',
+      'ノヴァブラスター', 'ノヴァブラスターネオ',
+      'ラピッドブラスター', 'ラピッドブラスターデコ',
+      'Rブラスターエリート', 'Rブラスターエリートデコ',
+      'クラッシュブラスター', 'クラッシュブラスターネオ',
+      'S-BLAST92', 'S-BLAST91',
+      // フデ
+      'パブロ', 'パブロヒュー',
+      'ホクサイ', 'ホクサイヒュー', 'ホクサイ彗',
+      'フィンセント', 'フィンセントヒュー', 'フィンセントBRNZ',
+      // ワイパー
+      'ドライブワイパー', 'ドライブワイパーデコ', 'ドライブワイパーRUST',
+      'ジムワイパー', 'ジムワイパー・ヒュー', 'ジムワイパー封',
+      'デンタルワイパーミント', 'デンタルワイパースミ',
+      // ストリンガー
+      'トライストリンガー', 'トライストリンガーコラボ', 'トライストリンガー燈',
+      'LACT-450', 'LACT-450デコ', 'LACT-450MILK',
+      'フルイドV', 'フルイドVカスタム'
     ];
+
+    // 既存データの旧名称→新名称 自動移行マップ
+    const WEAPON_MIGRATION_MAP = {
+      '52ガロン': '.52ガロン',
+      '52ガロンデコ': '.52ガロンデコ',
+      '96ガロン': '.96ガロン',
+      '96ガロンデコ': '.96ガロンデコ',
+      '竹筒銃・甲': '14式竹筒銃・甲'
+    };
 
     /**
      * =========================================================================
-     * アプリ状態管理（LocalStorage永続化・テキストのみ）
+     * アプリ状態管理（LocalStorage永続化・完全オフライン）
      * =========================================================================
      */
     const STORAGE_KEY = 'spla3_xmatch_tracker_v1';
-    const AI_CONFIG_KEY = 'spla3_xmatch_ai_config_v1';
 
     let appData = {
-      matches: [], // { id, timestamp, rule, weapon, stage, result, powerBefore, powerAfter, powerDiff, isSetEnd }
+      matches: [],
       currentPowers: {
         area: { power: null, lastDiff: null },
         yagura: { power: null, lastDiff: null },
@@ -584,32 +546,20 @@
         wins: 0,
         losses: 0
       },
-      customWeapons: []
-    };
-
-    // AI設定＆1タップ高速記録設定（別キーで安全に保存・JSONバックアップには含めない）
-    let aiConfig = {
-      geminiApiKey: '',
-      geminiModel: 'gemini-helium',
-      customModel: '',
-      quickSession: {
+      quickBar: {
         rule: 'area',
         weapon: 'スプラシューター',
         stageA: 'ユノハナ大渓谷',
-        stageB: 'ゴンズイ地区',
-        isEditing: false
-      }
+        stageB: 'ゴンズイ地区'
+      },
+      customWeapons: []
     };
 
-    // UIの一時状態
     let uiState = {
-      activeTab: 'home', // 'home' | 'weapons' | 'stages'
-      periodFilter: 'all', // 'all' | 'recent50'
-      // 武器タブの階層状態
+      activeTab: 'home',
+      periodFilter: 'all',
       weaponDrill: { level: 1, weapon: null, rule: null, search: '', sort: 'winrate_desc' },
-      // ステージタブの階層状態
       stageDrill: { level: 1, stage: null, rule: null, search: '', sort: 'recent', onlyRecorded: false, weaponSort: 'winrate_desc' },
-      // 記録モーダル状態
       recordForm: {
         rule: 'area',
         result: 'WIN',
@@ -618,34 +568,75 @@
         objectUrl: null,
         isZoomed: false
       },
-      // AI一括読み取り一時状態
-      aiImport: {
-        objectUrls: [],
-        extractedMatches: []
-      },
-      // セット終了モーダル一時状態
-      setEndTarget: {
+      quickConfigDraft: {
         rule: 'area',
-        matchId: null
-      }
+        weapon: ''
+      },
+      pendingSetFinishMatchId: null
     };
 
-    // データ読み込み
+    // 検索用の正規化（. ・ スペース 大文字小文字を無視）
+    function normalizeText(str) {
+      return String(str || '')
+        .toLowerCase()
+        .replace(/[\s・.\-／/]/g, '');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // 既存データの武器名称を自動移行
+    function migrateWeaponNames() {
+      let changed = false;
+      if (Array.isArray(appData.matches)) {
+        appData.matches.forEach(m => {
+          if (WEAPON_MIGRATION_MAP[m.weapon]) {
+            m.weapon = WEAPON_MIGRATION_MAP[m.weapon];
+            changed = true;
+          }
+        });
+      }
+      if (appData.quickBar && WEAPON_MIGRATION_MAP[appData.quickBar.weapon]) {
+        appData.quickBar.weapon = WEAPON_MIGRATION_MAP[appData.quickBar.weapon];
+        changed = true;
+      }
+      if (Array.isArray(appData.customWeapons)) {
+        const nextCustom = [];
+        appData.customWeapons.forEach(w => {
+          const mapped = WEAPON_MIGRATION_MAP[w] || w;
+          if (mapped !== w) changed = true;
+          if (!DEFAULT_WEAPONS.includes(mapped) && !nextCustom.includes(mapped)) {
+            nextCustom.push(mapped);
+          } else if (DEFAULT_WEAPONS.includes(mapped)) {
+            changed = true;
+          }
+        });
+        appData.customWeapons = nextCustom;
+      }
+      return changed;
+    }
+
     function loadData() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          appData = { ...appData, ...parsed };
-        }
-        const rawAi = localStorage.getItem(AI_CONFIG_KEY);
-        if (rawAi) {
-          const parsedAi = JSON.parse(rawAi);
-          aiConfig = {
-            ...aiConfig,
-            ...parsedAi,
-            quickSession: { ...aiConfig.quickSession, ...(parsedAi.quickSession || {}) }
+          appData = {
+            ...appData,
+            ...parsed,
+            currentPowers: { ...appData.currentPowers, ...(parsed.currentPowers || {}) },
+            currentSet: { ...appData.currentSet, ...(parsed.currentSet || {}) },
+            quickBar: { ...appData.quickBar, ...(parsed.quickBar || {}) }
           };
+          if (migrateWeaponNames()) {
+            saveData();
+          }
         }
       } catch (e) {
         console.error('データ読み込みエラー:', e);
@@ -653,7 +644,6 @@
       }
     }
 
-    // データ保存
     function saveData() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
@@ -663,22 +653,6 @@
       }
     }
 
-    function saveAiConfig() {
-      try {
-        localStorage.setItem(AI_CONFIG_KEY, JSON.stringify(aiConfig));
-      } catch (e) {
-        console.error('AI設定保存エラー:', e);
-      }
-    }
-
-    function getActiveGeminiModel() {
-      if (aiConfig.geminiModel === 'custom') {
-        return (aiConfig.customModel || 'gemini-helium').trim();
-      }
-      return aiConfig.geminiModel || 'gemini-helium';
-    }
-
-    // トースト通知
     let toastTimer = null;
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -753,7 +727,6 @@
      * =========================================================================
      */
     function render() {
-      // タブのアクティブスタイル更新
       document.querySelectorAll('.nav-tab').forEach(btn => {
         const isTarget = btn.dataset.tab === uiState.activeTab;
         btn.classList.toggle('text-splatLime', isTarget);
@@ -775,14 +748,13 @@
 
     /**
      * =========================================================================
-     * タブ1: ホーム画面
+     * タブ1: ホーム画面（現在パワー直接入力 + 1タップ高速記録）
      * =========================================================================
      */
     function renderHomeTab() {
-      // 4ルールカード（2x2）
+      // 4ルールカード（直接手入力対応）
       const ruleCardsHtml = RULES.map(rule => {
         const pInfo = appData.currentPowers[rule.id] || { power: null, lastDiff: null };
-        // そのルールの直近50戦（無効除外）
         const ruleMatches = appData.matches
           .filter(m => m.rule === rule.id && m.result !== 'INVALID')
           .sort((a, b) => b.timestamp - a.timestamp)
@@ -796,19 +768,32 @@
           diffBadge = `<span class="text-[10px] font-black px-1.5 py-0.5 rounded-md ${isPos ? 'bg-splatLime/20 text-splatLime' : 'bg-splatPink/20 text-splatPink'}">${formatDiff(pInfo.lastDiff)}</span>`;
         }
 
+        const powerValue = (pInfo.power !== null && pInfo.power !== undefined && !isNaN(pInfo.power))
+          ? Number(pInfo.power).toFixed(1)
+          : '';
+
         return `
           <div class="bg-bgCard rounded-2xl p-3.5 border border-slate-800/90 flex flex-col justify-between relative overflow-hidden">
             <div class="flex items-center justify-between mb-1.5">
               <span class="text-xs font-black tracking-tight" style="color: ${rule.color}">${rule.name}</span>
               ${diffBadge}
             </div>
-            <div class="flex items-baseline gap-1 mb-2.5">
-              <span class="text-2xl font-black text-white tracking-tight">${pInfo.power !== null ? Number(pInfo.power).toFixed(1) : '----.-'}</span>
-              <span class="text-[10px] font-bold text-slate-500">XP</span>
+            <div class="flex items-baseline gap-1 mb-2.5 group">
+              <input
+                type="number"
+                step="0.1"
+                inputmode="decimal"
+                data-inline-power="${rule.id}"
+                value="${powerValue}"
+                placeholder="----.-"
+                class="home-power-input w-full min-w-0 bg-transparent border-b border-transparent hover:border-slate-600 focus:border-splatLime focus:bg-bgBase/60 rounded-sm px-0.5 text-2xl font-black text-white placeholder-slate-600 tracking-tight focus:outline-none transition"
+                title="タップしてXパワーを直接入力"
+              />
+              <span class="text-[10px] font-bold text-slate-500 shrink-0">XP</span>
             </div>
             <div>
               <div class="flex items-center justify-between text-[10px] mb-1">
-                <span class="text-slate-400 font-semibold">直近${st.validTotal > 0 ? st.validTotal : 0}戦</span>
+                <span class="text-slate-400 font-semibold">直近${st.validTotal}戦</span>
                 <span class="font-black text-slate-200">${formatWinRate(st.winRate)} <span class="text-slate-400 font-normal">(${st.wins}-${st.losses})</span></span>
               </div>
               <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
@@ -819,49 +804,19 @@
         `;
       }).join('');
 
-      // 進行中セット（3勝/3敗ドット）
+      // 進行中セット
       const setRule = getRuleObj(appData.currentSet.rule);
       const winDots = [0, 1, 2].map(i => `<span class="w-3.5 h-3.5 rounded-full border-2 ${i < appData.currentSet.wins ? 'bg-splatLime border-splatLime shadow-[0_0_8px_#d2fa00]' : 'border-slate-600'}"></span>`).join('');
       const loseDots = [0, 1, 2].map(i => `<span class="w-3.5 h-3.5 rounded-full border-2 ${i < appData.currentSet.losses ? 'bg-splatPink border-splatPink shadow-[0_0_8px_#ff2e88]' : 'border-slate-600'}"></span>`).join('');
 
-      // 1タップ高速記録（今のスケジュール）
-      const qs = aiConfig.quickSession;
-      const qsRule = getRuleObj(qs.rule);
-      const weaponOptionsHtml = getAllWeapons().map(w => `<option value="${w}" ${qs.weapon === w ? 'selected' : ''}>${w}</option>`).join('');
-      const stageAOptionsHtml = STAGES.map(s => `<option value="${s}" ${qs.stageA === s ? 'selected' : ''}>${s}</option>`).join('');
-      const stageBOptionsHtml = STAGES.map(s => `<option value="${s}" ${qs.stageB === s ? 'selected' : ''}>${s}</option>`).join('');
-      const ruleOptionsHtml = RULES.map(r => `<option value="${r.id}" ${qs.rule === r.id ? 'selected' : ''}>${r.name}</option>`).join('');
-
-      const quickEditPanelHtml = qs.isEditing ? `
-        <div class="mt-3 pt-3 border-t border-slate-800 space-y-2.5 animate-fade-in">
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block text-[10px] font-bold text-slate-400 mb-1">ルール</label>
-              <select id="qs-rule" class="w-full bg-bgBase border border-slate-700 rounded-xl px-2.5 py-2 text-xs font-bold text-white">${ruleOptionsHtml}</select>
-            </div>
-            <div>
-              <label class="block text-[10px] font-bold text-slate-400 mb-1">使用武器</label>
-              <select id="qs-weapon" class="w-full bg-bgBase border border-slate-700 rounded-xl px-2.5 py-2 text-xs font-bold text-white">${weaponOptionsHtml}</select>
-            </div>
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block text-[10px] font-bold text-slate-400 mb-1">ステージA</label>
-              <select id="qs-stage-a" class="w-full bg-bgBase border border-slate-700 rounded-xl px-2.5 py-2 text-xs font-bold text-white">${stageAOptionsHtml}</select>
-            </div>
-            <div>
-              <label class="block text-[10px] font-bold text-slate-400 mb-1">ステージB</label>
-              <select id="qs-stage-b" class="w-full bg-bgBase border border-slate-700 rounded-xl px-2.5 py-2 text-xs font-bold text-white">${stageBOptionsHtml}</select>
-            </div>
-          </div>
-          <button id="btn-save-qs" class="w-full py-2 rounded-xl bg-splatCyan text-bgBase text-xs font-black">スケジュール設定を保存</button>
-        </div>
-      ` : '';
+      // 1タップ高速記録バー
+      const qb = appData.quickBar;
+      const qbRule = getRuleObj(qb.rule);
 
       // 直近5試合
       const recentMatches = [...appData.matches].sort((a, b) => b.timestamp - a.timestamp).slice(0, 5);
       const recentHtml = recentMatches.length === 0
-        ? `<div class="text-center py-6 bg-bgCard/50 rounded-2xl border border-dashed border-slate-800 text-xs text-slate-500">まだ試合記録がありません。<br>下のボタンから記録するか、設定からサンプルデータを投入できます。</div>`
+        ? `<div class="text-center py-6 bg-bgCard/50 rounded-2xl border border-dashed border-slate-800 text-xs text-slate-500">まだ試合記録がありません。<br>1タップ記録や詳細入力から記録するか、設定からサンプルデータを投入できます。</div>`
         : recentMatches.map(m => {
             const r = getRuleObj(m.rule);
             const resColor = m.result === 'WIN' ? 'text-splatLime bg-splatLime/15 border-splatLime/30' : (m.result === 'LOSE' ? 'text-splatPink bg-splatPink/15 border-splatPink/30' : 'text-slate-400 bg-slate-800 border-slate-700');
@@ -871,11 +826,11 @@
                 <div class="flex items-center gap-2.5 min-w-0">
                   <span class="px-2 py-1 rounded-lg text-[11px] font-black border shrink-0 ${resColor}">${m.result === 'INVALID' ? '無効' : m.result}</span>
                   <div class="min-w-0">
-                    <div class="text-xs font-bold text-white truncate">${m.weapon}</div>
+                    <div class="text-xs font-bold text-white truncate">${escapeHtml(m.weapon)}</div>
                     <div class="text-[10px] text-slate-400 truncate flex items-center gap-1.5">
                       <span style="color:${r.color}" class="font-bold">${r.short}</span>
                       <span>•</span>
-                      <span>${m.stage}</span>
+                      <span>${escapeHtml(m.stage)}</span>
                     </div>
                   </div>
                 </div>
@@ -889,90 +844,74 @@
 
       return `
         <div class="space-y-4 animate-fade-in">
-          <!-- 4ルール パワー＆直近50戦勝率 -->
+          <!-- 4ルール パワー直接入力＆直近50戦勝率 -->
           <section>
+            <div class="flex items-center justify-between px-1 mb-1.5">
+              <span class="text-[10px] font-bold text-slate-400">現在Xパワー（数値タップで直接編集）</span>
+            </div>
             <div class="grid grid-cols-2 gap-2.5">
               ${ruleCardsHtml}
             </div>
           </section>
 
-          <!-- 1タップ高速記録（今のスケジュール・オフライン対応） -->
-          <section class="bg-bgCard rounded-2xl p-3.5 border border-slate-800/90 space-y-3">
+          <!-- 1タップ高速記録バー -->
+          <section class="bg-bgCard rounded-2xl p-3.5 border border-slate-700/70 space-y-3">
             <div class="flex items-center justify-between gap-2">
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5">
-                  <span class="text-[11px] font-black text-white">⚡ 1タップ高速記録</span>
-                  <span class="text-[10px] font-black px-1.5 py-0.5 rounded-md" style="color:${qsRule.color}; background:${qsRule.bg}">${qsRule.short}</span>
+                  <span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-slate-800" style="color:${qbRule.color}">${qbRule.short}</span>
+                  <span class="text-xs font-black text-white truncate">${escapeHtml(qb.weapon)}</span>
                 </div>
-                <div class="text-[11px] font-bold text-splatLime truncate mt-0.5">${qs.weapon}</div>
               </div>
-              <button id="btn-toggle-qs-edit" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-200 border border-slate-700 shrink-0 transition">
-                ${qs.isEditing ? '閉じる' : '設定変更'}
+              <button id="btn-open-quick-config" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-splatCyan border border-slate-700 shrink-0 transition">
+                変更
               </button>
             </div>
 
-            ${quickEditPanelHtml}
-
-            <!-- ステージA / B の WIN / LOSE 4ボタン -->
+            <!-- ステージA / B ワンタップボタン -->
             <div class="space-y-2">
-              <div class="grid grid-cols-2 gap-2">
-                <button data-qstage="${qs.stageA}" data-qres="WIN" class="quick-rec-btn py-2.5 px-2 rounded-xl bg-splatLime/15 hover:bg-splatLime/25 border border-splatLime/50 text-left active:scale-[0.97] transition">
-                  <div class="text-[10px] text-slate-300 truncate">${qs.stageA}</div>
-                  <div class="text-sm font-black text-splatLime">WIN</div>
-                </button>
-                <button data-qstage="${qs.stageA}" data-qres="LOSE" class="quick-rec-btn py-2.5 px-2 rounded-xl bg-splatPink/15 hover:bg-splatPink/25 border border-splatPink/50 text-left active:scale-[0.97] transition">
-                  <div class="text-[10px] text-slate-300 truncate">${qs.stageA}</div>
-                  <div class="text-sm font-black text-splatPink">LOSE</div>
-                </button>
+              <div class="bg-bgBase/80 rounded-xl p-2 border border-slate-800 flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold text-slate-200 truncate pl-1 flex-1">${escapeHtml(qb.stageA)}</span>
+                <div class="flex gap-1.5 shrink-0">
+                  <button data-q-stage="A" data-q-res="WIN" class="quick-rec-btn px-3.5 py-2 rounded-lg bg-splatLime/15 hover:bg-splatLime/25 border border-splatLime/50 text-splatLime text-xs font-black active:scale-95 transition">WIN</button>
+                  <button data-q-stage="A" data-q-res="LOSE" class="quick-rec-btn px-3.5 py-2 rounded-lg bg-splatPink/15 hover:bg-splatPink/25 border border-splatPink/50 text-splatPink text-xs font-black active:scale-95 transition">LOSE</button>
+                </div>
               </div>
-              <div class="grid grid-cols-2 gap-2">
-                <button data-qstage="${qs.stageB}" data-qres="WIN" class="quick-rec-btn py-2.5 px-2 rounded-xl bg-splatLime/15 hover:bg-splatLime/25 border border-splatLime/50 text-left active:scale-[0.97] transition">
-                  <div class="text-[10px] text-slate-300 truncate">${qs.stageB}</div>
-                  <div class="text-sm font-black text-splatLime">WIN</div>
-                </button>
-                <button data-qstage="${qs.stageB}" data-qres="LOSE" class="quick-rec-btn py-2.5 px-2 rounded-xl bg-splatPink/15 hover:bg-splatPink/25 border border-splatPink/50 text-left active:scale-[0.97] transition">
-                  <div class="text-[10px] text-slate-300 truncate">${qs.stageB}</div>
-                  <div class="text-sm font-black text-splatPink">LOSE</div>
-                </button>
+              <div class="bg-bgBase/80 rounded-xl p-2 border border-slate-800 flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold text-slate-200 truncate pl-1 flex-1">${escapeHtml(qb.stageB)}</span>
+                <div class="flex gap-1.5 shrink-0">
+                  <button data-q-stage="B" data-q-res="WIN" class="quick-rec-btn px-3.5 py-2 rounded-lg bg-splatLime/15 hover:bg-splatLime/25 border border-splatLime/50 text-splatLime text-xs font-black active:scale-95 transition">WIN</button>
+                  <button data-q-stage="B" data-q-res="LOSE" class="quick-rec-btn px-3.5 py-2 rounded-lg bg-splatPink/15 hover:bg-splatPink/25 border border-splatPink/50 text-splatPink text-xs font-black active:scale-95 transition">LOSE</button>
+                </div>
               </div>
             </div>
 
-            <!-- 補助アクション（無効試合・セット終了・Undo） -->
-            <div class="grid grid-cols-3 gap-1.5 pt-1">
-              <button id="btn-quick-invalid" class="py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-[10px] font-bold text-slate-300 transition">無効試合</button>
-              <button id="btn-quick-set-end" class="py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-[10px] font-bold text-splatCyan transition">セット終了</button>
-              <button id="btn-quick-undo" class="py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-[10px] font-bold text-rose-400 transition">直前を取消</button>
-            </div>
-          </section>
-
-          <!-- 進行中セット -->
-          <section class="bg-bgCard rounded-2xl px-4 py-3 border border-slate-800 flex items-center justify-between">
-            <div>
-              <div class="text-[10px] font-bold text-slate-400 mb-1">進行中セット (<span style="color:${setRule.color}">${setRule.short}</span>)</div>
-              <div class="flex items-center gap-4">
-                <div class="flex items-center gap-1.5">
-                  <span class="text-[11px] font-black text-splatLime">W</span>
+            <!-- 進行中セットバー -->
+            <div class="pt-2 border-t border-slate-800 flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <span class="text-[10px] font-bold text-slate-400">セット(<span style="color:${setRule.color}">${setRule.short}</span>)</span>
+                <div class="flex items-center gap-1">
+                  <span class="text-[10px] font-black text-splatLime">W</span>
                   ${winDots}
                 </div>
-                <div class="flex items-center gap-1.5">
-                  <span class="text-[11px] font-black text-splatPink">L</span>
+                <div class="flex items-center gap-1">
+                  <span class="text-[10px] font-black text-splatPink">L</span>
                   ${loseDots}
                 </div>
               </div>
+              <button id="btn-reset-set" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-slate-300 transition">リセット</button>
             </div>
-            <button id="btn-reset-set" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-300 transition">リセット</button>
           </section>
 
-          <!-- 記録アクションボタン（AI自動読み取り＋手入力） -->
-          <section class="space-y-2">
-            <input type="file" id="input-ai-screenshots" accept="image/*" multiple class="hidden">
-            <button id="btn-record-ai" class="w-full py-4 px-4 rounded-2xl bg-gradient-to-r from-splatLime to-splatCyan text-bgBase font-black text-sm flex items-center justify-center gap-2 shadow-lg glow-lime active:scale-[0.98] transition">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-              イカリング3のスクショからAI自動読み取り
+          <!-- 詳細記録アクションボタン -->
+          <section class="grid grid-cols-2 gap-2">
+            <button id="btn-record-screenshot" class="py-3 px-3 rounded-2xl bg-splatLime text-bgBase font-black text-xs flex items-center justify-center gap-1.5 shadow-lg glow-lime active:scale-[0.98] transition">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+              スクショ見ながら記録
             </button>
-            <button id="btn-record-manual" class="w-full py-3 px-4 rounded-2xl bg-bgCard hover:bg-bgCardHover text-slate-200 font-bold text-xs border border-slate-700/80 flex items-center justify-center gap-1.5 active:scale-[0.98] transition">
-              <svg class="w-4 h-4 text-splatCyan" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
-              スクショを見ながら手入力で記録
+            <button id="btn-record-manual" class="py-3 px-3 rounded-2xl bg-bgCard hover:bg-bgCardHover text-slate-200 font-bold text-xs border border-slate-700/80 flex items-center justify-center gap-1.5 active:scale-[0.98] transition">
+              <svg class="w-4 h-4 text-splatCyan shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+              詳細を手入力
             </button>
           </section>
 
@@ -991,64 +930,81 @@
     }
 
     function attachHomeEvents() {
-      // AI自動読み取りボタン
-      document.getElementById('btn-record-ai')?.addEventListener('click', () => {
-        if (!aiConfig.geminiApiKey.trim()) {
-          document.getElementById('modal-no-apikey').classList.remove('hidden');
-          return;
-        }
-        document.getElementById('input-ai-screenshots').click();
-      });
+      // ホーム画面の現在Xパワー直接編集
+      document.querySelectorAll('.home-power-input').forEach(inp => {
+        inp.addEventListener('keydown', e => {
+          if (e.key === 'Enter') {
+            inp.blur();
+          }
+        });
+        inp.addEventListener('change', () => {
+          const ruleId = inp.dataset.inlinePower;
+          const rawVal = inp.value.trim();
+          const newVal = rawVal === '' ? null : parseFloat(rawVal);
+          if (rawVal !== '' && isNaN(newVal)) {
+            render();
+            return;
+          }
+          const prev = appData.currentPowers[ruleId]?.power;
+          const diff = (prev !== null && prev !== undefined && newVal !== null)
+            ? Number((newVal - prev).toFixed(1))
+            : appData.currentPowers[ruleId]?.lastDiff ?? null;
 
-      document.getElementById('input-ai-screenshots')?.addEventListener('change', e => {
-        const files = Array.from(e.target.files || []);
-        if (files.length > 0) {
-          startAiScreenshotImport(files);
-        }
-        e.target.value = '';
-      });
-
-      document.getElementById('btn-record-manual')?.addEventListener('click', () => openRecordModal(false));
-
-      // 1タップ高速記録の設定開閉＆保存
-      document.getElementById('btn-toggle-qs-edit')?.addEventListener('click', () => {
-        aiConfig.quickSession.isEditing = !aiConfig.quickSession.isEditing;
-        saveAiConfig();
-        render();
-      });
-
-      document.getElementById('btn-save-qs')?.addEventListener('click', () => {
-        aiConfig.quickSession.rule = document.getElementById('qs-rule').value;
-        aiConfig.quickSession.weapon = document.getElementById('qs-weapon').value;
-        aiConfig.quickSession.stageA = document.getElementById('qs-stage-a').value;
-        aiConfig.quickSession.stageB = document.getElementById('qs-stage-b').value;
-        aiConfig.quickSession.isEditing = false;
-        saveAiConfig();
-        render();
-        showToast('1タップ記録のスケジュールを保存しました');
-      });
-
-      // 1タップ WIN / LOSE 記録
-      document.querySelectorAll('.quick-rec-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          recordQuickMatch(btn.dataset.qstage, btn.dataset.qres);
+          appData.currentPowers[ruleId] = {
+            power: newVal !== null ? Number(newVal.toFixed(1)) : null,
+            lastDiff: newVal !== null ? diff : null
+          };
+          saveData();
+          render();
+          showToast(`${getRuleObj(ruleId).short}の現在パワーを保存しました`);
         });
       });
 
-      // 無効試合
-      document.getElementById('btn-quick-invalid')?.addEventListener('click', () => {
-        recordQuickMatch(aiConfig.quickSession.stageA, 'INVALID');
+      // 1タップ高速記録ボタン
+      document.querySelectorAll('.quick-rec-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const qb = appData.quickBar;
+          const stage = btn.dataset.qStage === 'A' ? qb.stageA : qb.stageB;
+          const result = btn.dataset.qRes;
+          const rule = qb.rule;
+          const powerBefore = appData.currentPowers[rule]?.power ?? null;
+
+          const match = {
+            id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            timestamp: Date.now(),
+            rule,
+            weapon: qb.weapon,
+            stage,
+            result,
+            powerBefore,
+            powerAfter: null,
+            powerDiff: null,
+            isSetEnd: false
+          };
+
+          appData.matches.push(match);
+
+          if (appData.currentSet.rule !== rule) {
+            appData.currentSet = { rule, wins: 0, losses: 0 };
+          }
+          if (result === 'WIN') appData.currentSet.wins++;
+          if (result === 'LOSE') appData.currentSet.losses++;
+
+          saveData();
+          render();
+
+          // 3勝または3敗到達時にセット終了ポップアップを開く
+          if (appData.currentSet.wins >= 3 || appData.currentSet.losses >= 3) {
+            openSetFinishModal(match);
+          } else {
+            showToast(`${stage} (${result}) を1タップ記録しました`);
+          }
+        });
       });
 
-      // セット終了ポップアップを手動起動
-      document.getElementById('btn-quick-set-end')?.addEventListener('click', () => {
-        const latest = [...appData.matches].sort((a, b) => b.timestamp - a.timestamp)[0];
-        openSetEndModal(aiConfig.quickSession.rule, latest ? latest.id : null);
-      });
-
-      // 直前を取消（Undo）
-      document.getElementById('btn-quick-undo')?.addEventListener('click', undoLastMatch);
-
+      document.getElementById('btn-open-quick-config')?.addEventListener('click', openQuickConfigModal);
+      document.getElementById('btn-record-screenshot')?.addEventListener('click', () => openRecordModal(true));
+      document.getElementById('btn-record-manual')?.addEventListener('click', () => openRecordModal(false));
       document.getElementById('btn-reset-set')?.addEventListener('click', () => {
         appData.currentSet.wins = 0;
         appData.currentSet.losses = 0;
@@ -1060,368 +1016,88 @@
 
     /**
      * =========================================================================
-     * 1タップ高速記録・Undo・セット終了ポップアップ処理
+     * 1タップ設定モーダル & セット終了モーダル
      * =========================================================================
      */
-    function recordQuickMatch(stage, result) {
-      const qs = aiConfig.quickSession;
-      const rule = qs.rule;
-      const powerBefore = appData.currentPowers[rule]?.power ?? null;
+    function openQuickConfigModal() {
+      uiState.quickConfigDraft.rule = appData.quickBar.rule;
+      uiState.quickConfigDraft.weapon = appData.quickBar.weapon;
 
-      const match = {
-        id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        timestamp: Date.now(),
-        rule,
-        weapon: qs.weapon,
-        stage,
-        result,
-        powerBefore,
-        powerAfter: null,
-        powerDiff: null,
-        isSetEnd: false
-      };
+      document.getElementById('qc-weapon-search').value = '';
+      renderQuickConfigParts();
 
-      appData.matches.push(match);
+      const selA = document.getElementById('qc-stage-a');
+      const selB = document.getElementById('qc-stage-b');
+      const opts = STAGES.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+      selA.innerHTML = opts;
+      selB.innerHTML = opts;
+      selA.value = appData.quickBar.stageA;
+      selB.value = appData.quickBar.stageB;
 
-      if (appData.currentSet.rule !== rule) {
-        appData.currentSet = { rule, wins: 0, losses: 0 };
-      }
-      if (result === 'WIN') appData.currentSet.wins++;
-      if (result === 'LOSE') appData.currentSet.losses++;
-
-      saveData();
-      render();
-
-      const label = result === 'INVALID' ? '無効試合' : result;
-      showToast(`${stage} (${label}) を記録しました`);
-
-      // 3勝または3敗に到達したら自動でセット終了ポップアップを表示
-      if (appData.currentSet.wins >= 3 || appData.currentSet.losses >= 3) {
-        openSetEndModal(rule, match.id);
-      }
+      document.getElementById('modal-quick-config').classList.remove('hidden');
     }
 
-    function undoLastMatch() {
-      if (appData.matches.length === 0) {
-        showToast('取り消す試合がありません');
-        return;
-      }
-      const sorted = [...appData.matches].sort((a, b) => b.timestamp - a.timestamp);
-      const last = sorted[0];
-      appData.matches = appData.matches.filter(m => m.id !== last.id);
-
-      if (appData.currentSet.rule === last.rule) {
-        if (last.result === 'WIN' && appData.currentSet.wins > 0) appData.currentSet.wins--;
-        if (last.result === 'LOSE' && appData.currentSet.losses > 0) appData.currentSet.losses--;
-      }
-      saveData();
-      render();
-      showToast(`直前の記録（${last.stage} / ${last.result}）を取り消しました`);
-    }
-
-    function openSetEndModal(ruleId, matchId) {
-      uiState.setEndTarget = { rule: ruleId, matchId };
-      const r = getRuleObj(ruleId);
-      const currentP = appData.currentPowers[ruleId]?.power;
-      document.getElementById('set-end-summary').textContent =
-        `${r.name}：${appData.currentSet.wins}勝 ${appData.currentSet.losses}敗 でセット終了`;
-      document.getElementById('set-end-power-before').value = (currentP !== null && currentP !== undefined) ? currentP : '';
-      document.getElementById('set-end-power-after').value = '';
-      document.getElementById('set-end-power-diff').value = '';
-      document.getElementById('modal-set-end').classList.remove('hidden');
-    }
-
-    function closeSetEndModal() {
-      document.getElementById('modal-set-end').classList.add('hidden');
-    }
-
-    /**
-     * =========================================================================
-     * イカリング3特化 Gemini API スクショ自動読み取り（対策A：画像完全破棄）
-     * =========================================================================
-     */
-    function clearAiImportMemory() {
-      uiState.aiImport.objectUrls.forEach(url => URL.revokeObjectURL(url));
-      uiState.aiImport.objectUrls = [];
-      uiState.aiImport.extractedMatches = [];
-      document.getElementById('ai-thumbnails').innerHTML = '';
-      document.getElementById('ai-matches-list').innerHTML = '';
-    }
-
-    function closeAiImportModal() {
-      clearAiImportMemory();
-      document.getElementById('modal-ai-import').classList.add('hidden');
-    }
-
-    // オフスクリーンCanvasで長辺最大1280px・JPEG品質0.82に一時リサイズしてBase64化
-    function resizeImageToJpegBase64(file, maxSide = 1280, quality = 0.82) {
-      return new Promise((resolve, reject) => {
-        const tempUrl = URL.createObjectURL(file);
-        const img = new Image();
-        img.onload = () => {
-          try {
-            let { width, height } = img;
-            if (width > maxSide || height > maxSide) {
-              if (width >= height) {
-                height = Math.round((height * maxSide) / width);
-                width = maxSide;
-              } else {
-                width = Math.round((width * maxSide) / height);
-                height = maxSide;
-              }
-            }
-            const canvas = document.createElement('canvas');
-            canvas.width = width;
-            canvas.height = height;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, width, height);
-            const dataUrl = canvas.toDataURL('image/jpeg', quality);
-            const base64 = dataUrl.split(',')[1];
-            URL.revokeObjectURL(tempUrl);
-            resolve(base64);
-          } catch (err) {
-            URL.revokeObjectURL(tempUrl);
-            reject(err);
-          }
-        };
-        img.onerror = () => {
-          URL.revokeObjectURL(tempUrl);
-          reject(new Error('画像の読み込みに失敗しました'));
-        };
-        img.src = tempUrl;
-      });
-    }
-
-    async function callGeminiWithRetry(model, apiKey, payload, maxRetries = 3) {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
-      let delay = 1000;
-      for (let attempt = 0; attempt <= maxRetries; attempt++) {
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-goog-api-key': apiKey
-          },
-          body: JSON.stringify(payload)
-        });
-        if (res.ok) {
-          return await res.json();
-        }
-        if ((res.status === 429 || res.status >= 500) && attempt < maxRetries) {
-          await new Promise(r => setTimeout(r, delay));
-          delay *= 2;
-          continue;
-        }
-        const errData = await res.json().catch(() => ({}));
-        throw new Error(errData?.error?.message || `APIエラー (${res.status})`);
-      }
-    }
-
-    async function startAiScreenshotImport(files) {
-      clearAiImportMemory();
-      const modal = document.getElementById('modal-ai-import');
-      const loadingView = document.getElementById('ai-loading-view');
-      const resultView = document.getElementById('ai-result-view');
-      const footerView = document.getElementById('ai-footer-view');
-      const statusEl = document.getElementById('ai-loading-status');
-
-      modal.classList.remove('hidden');
-      loadingView.classList.remove('hidden');
-      resultView.classList.add('hidden');
-      footerView.classList.add('hidden');
-
-      try {
-        statusEl.textContent = `${files.length}枚の画像を最適化しています...`;
-        const imageParts = [];
-        for (const file of files) {
-          const objUrl = URL.createObjectURL(file);
-          uiState.aiImport.objectUrls.push(objUrl);
-          const base64 = await resizeImageToJpegBase64(file, 1280, 0.82);
-          imageParts.push({
-            inlineData: { mimeType: 'image/jpeg', data: base64 }
-          });
-        }
-
-        const model = getActiveGeminiModel();
-        statusEl.textContent = `Gemini (${model}) でイカリング3の戦績を解析中...`;
-
-        const promptText = `あなたはスプラトゥーン3（Splatoon 3）のスマートフォンアプリ「イカリング3（SplatNet 3）」のスクリーンショット解析専用AIです。
-添付された画像が「バトルきろく一覧画面（複数試合が縦に並んだ画面）」か「バトル詳細画面（1試合の詳細）」かを自動判別し、写っているXマッチの試合をすべてJSON形式で抽出してください。
-
-【出力JSONフォーマット（厳守）】
-{
-  "order": "newest_first",
-  "matches": [
-    {
-      "rule": "area" | "yagura" | "hoko" | "asari",
-      "stage": "正式な日本語ステージ名",
-      "weapon": "使用した武器の日本語正式名称（判別困難なら空文字 \"\"）",
-      "result": "WIN" | "LOSE" | "INVALID",
-      "powerBefore": 数値またはnull,
-      "powerAfter": 数値またはnull,
-      "powerDiff": 数値またはnull,
-      "isSetEnd": true または false
-    }
-  ]
-}
-
-【厳守ルール】
-1. ruleは必ず 'area'（ガチエリア）, 'yagura'（ガチヤグラ）, 'hoko'（ガチホコ）, 'asari'（ガチアサリ）のいずれかにする。
-2. stageは以下の25ステージから最も一致する正式名称を選ぶ：
-   ${STAGES.join('、')}
-3. weaponはバトル詳細画面ならハイライトされた自分（一番上または黄色/強調表示）の武器名、一覧画面ならブキアイコンから推定する。確信が持てない場合は無理に捏造せず "" にする。
-4. resultは 'WIN' / 'LOSE' / 'INVALID'（無効試合・引き分け・1分以内切断）にする。
-5. 一覧画面は上から新しい順に表示されるため、matches配列も「上から下（新しい順）」で並べ、orderを "newest_first" にする。
-6. Xパワーの計測結果やセット終了後の変動後パワー・増減（例: +24.5, -18.2）が画面に写っていれば powerAfter, powerDiff, isSetEnd: true を設定する。写っていなければ null / false にする。`;
-
-        const payload = {
-          contents: [{
-            role: 'user',
-            parts: [{ text: promptText }, ...imageParts]
-          }],
-          generationConfig: {
-            responseMimeType: 'application/json',
-            temperature: 0.1
-          }
-        };
-
-        const data = await callGeminiWithRetry(model, aiConfig.geminiApiKey.trim(), payload);
-        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-        const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
-        const parsed = JSON.parse(cleaned);
-        const list = Array.isArray(parsed.matches) ? parsed.matches : [];
-
-        if (list.length === 0) {
-          throw new Error('画像からXマッチの試合情報を読み取れませんでした');
-        }
-
-        const fallbackWeapon = aiConfig.quickSession.weapon || getAllWeapons()[0];
-        uiState.aiImport.extractedMatches = list.map((m, idx) => ({
-          _idx: idx,
-          checked: true,
-          rule: RULES.some(r => r.id === m.rule) ? m.rule : aiConfig.quickSession.rule,
-          stage: STAGES.includes(m.stage) ? m.stage : (STAGES.find(s => m.stage && s.includes(m.stage)) || STAGES[0]),
-          weapon: (m.weapon && m.weapon.trim()) ? m.weapon.trim() : fallbackWeapon,
-          result: ['WIN', 'LOSE', 'INVALID'].includes(m.result) ? m.result : 'WIN',
-          powerBefore: (typeof m.powerBefore === 'number' && !isNaN(m.powerBefore)) ? m.powerBefore : null,
-          powerAfter: (typeof m.powerAfter === 'number' && !isNaN(m.powerAfter)) ? m.powerAfter : null,
-          powerDiff: (typeof m.powerDiff === 'number' && !isNaN(m.powerDiff)) ? m.powerDiff : null,
-          isSetEnd: Boolean(m.isSetEnd)
-        }));
-
-        renderAiImportResults();
-        loadingView.classList.add('hidden');
-        resultView.classList.remove('hidden');
-        footerView.classList.remove('hidden');
-      } catch (err) {
-        console.error('AI解析エラー:', err);
-        closeAiImportModal();
-        showToast(`AI読み取りエラー: ${err.message}`);
-      }
-    }
-
-    function renderAiImportResults() {
-      // サムネイル表示
-      document.getElementById('ai-image-count').textContent = `${uiState.aiImport.objectUrls.length}枚`;
-      document.getElementById('ai-thumbnails').innerHTML = uiState.aiImport.objectUrls.map(url => `
-        <img src="${url}" class="h-20 w-auto rounded-lg border border-slate-700 object-cover shrink-0">
-      `).join('');
-
-      // 一括武器変更ドロップダウン
-      const allW = getAllWeapons();
-      document.getElementById('ai-bulk-weapon-select').innerHTML = allW.map(w => `
-        <option value="${w}" ${w === aiConfig.quickSession.weapon ? 'selected' : ''}>${w}</option>
-      `).join('');
-
-      // 各試合カード
-      const listEl = document.getElementById('ai-matches-list');
-      listEl.innerHTML = uiState.aiImport.extractedMatches.map((m, i) => {
-        const ruleOpts = RULES.map(r => `<option value="${r.id}" ${m.rule === r.id ? 'selected' : ''}>${r.short}</option>`).join('');
-        const stageOpts = STAGES.map(s => `<option value="${s}" ${m.stage === s ? 'selected' : ''}>${s}</option>`).join('');
-        const weaponOpts = (allW.includes(m.weapon) ? allW : [m.weapon, ...allW]).map(w => `<option value="${w}" ${m.weapon === w ? 'selected' : ''}>${w}</option>`).join('');
-
+    function renderQuickConfigParts() {
+      const rGroup = document.getElementById('qc-rule-group');
+      rGroup.innerHTML = RULES.map(r => {
+        const active = uiState.quickConfigDraft.rule === r.id;
         return `
-          <div class="bg-bgCard rounded-2xl p-3 border ${m.checked ? 'border-slate-700' : 'border-slate-800/50 opacity-50'} space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <label class="flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" data-ai-idx="${i}" class="ai-chk w-4 h-4 accent-splatLime rounded" ${m.checked ? 'checked' : ''}>
-                <span class="text-xs font-black text-slate-300">試合 #${i + 1}</span>
-              </label>
-              <div class="flex gap-1">
-                ${['WIN', 'LOSE', 'INVALID'].map(res => `
-                  <button type="button" data-ai-idx="${i}" data-res="${res}" class="ai-res-btn px-2.5 py-1 rounded-lg text-[10px] font-black border ${
-                    m.result === res
-                      ? (res === 'WIN' ? 'bg-splatLime/20 border-splatLime text-splatLime' : (res === 'LOSE' ? 'bg-splatPink/20 border-splatPink text-splatPink' : 'bg-slate-700 border-slate-400 text-white'))
-                      : 'bg-bgBase border-slate-800 text-slate-500'
-                  }">${res === 'INVALID' ? '無効' : res}</button>
-                `).join('')}
-              </div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2">
-              <select data-ai-idx="${i}" data-field="rule" class="ai-field bg-bgBase border border-slate-700 rounded-xl px-2 py-1.5 text-xs font-bold text-white">${ruleOpts}</select>
-              <select data-ai-idx="${i}" data-field="stage" class="ai-field bg-bgBase border border-slate-700 rounded-xl px-2 py-1.5 text-xs font-bold text-white">${stageOpts}</select>
-            </div>
-
-            <div>
-              <select data-ai-idx="${i}" data-field="weapon" class="ai-field w-full bg-bgBase border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-bold text-splatLime">${weaponOpts}</select>
-            </div>
-
-            <div class="grid grid-cols-3 gap-1.5">
-              <div>
-                <label class="block text-[9px] text-slate-400 mb-0.5">試合時XP</label>
-                <input type="number" step="0.1" data-ai-idx="${i}" data-field="powerBefore" value="${m.powerBefore ?? ''}" placeholder="--" class="ai-num-field w-full bg-bgBase border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-white">
-              </div>
-              <div>
-                <label class="block text-[9px] text-slate-400 mb-0.5">変動後XP</label>
-                <input type="number" step="0.1" data-ai-idx="${i}" data-field="powerAfter" value="${m.powerAfter ?? ''}" placeholder="--" class="ai-num-field w-full bg-bgBase border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-splatLime">
-              </div>
-              <div>
-                <label class="block text-[9px] text-slate-400 mb-0.5">増減(+/-)</label>
-                <input type="number" step="0.1" data-ai-idx="${i}" data-field="powerDiff" value="${m.powerDiff ?? ''}" placeholder="--" class="ai-num-field w-full bg-bgBase border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-splatCyan">
-              </div>
-            </div>
-          </div>
+          <button type="button" data-rule="${r.id}" class="qc-rule-btn py-2.5 px-3 rounded-xl text-xs font-black border-2 transition"
+            style="${active ? `border-color:${r.color}; background-color:${r.bg}; color:${r.color}` : 'border-color:#1e293b; background-color:#181e2c; color:#94a3b8'}">
+            ${r.name}
+          </button>
         `;
       }).join('');
-
-      updateAiSaveButtonLabel();
-
-      // イベント紐付け
-      listEl.querySelectorAll('.ai-chk').forEach(chk => {
-        chk.addEventListener('change', e => {
-          uiState.aiImport.extractedMatches[e.target.dataset.aiIdx].checked = e.target.checked;
-          renderAiImportResults();
-        });
-      });
-      listEl.querySelectorAll('.ai-res-btn').forEach(btn => {
+      rGroup.querySelectorAll('.qc-rule-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          uiState.aiImport.extractedMatches[btn.dataset.aiIdx].result = btn.dataset.res;
-          renderAiImportResults();
+          uiState.quickConfigDraft.rule = btn.dataset.rule;
+          renderQuickConfigParts();
         });
       });
-      listEl.querySelectorAll('.ai-field').forEach(sel => {
-        sel.addEventListener('change', e => {
-          uiState.aiImport.extractedMatches[e.target.dataset.aiIdx][e.target.dataset.field] = e.target.value;
-        });
-      });
-      listEl.querySelectorAll('.ai-num-field').forEach(inp => {
-        inp.addEventListener('input', e => {
-          const idx = e.target.dataset.aiIdx;
-          const field = e.target.dataset.field;
-          const val = e.target.value !== '' ? parseFloat(e.target.value) : null;
-          uiState.aiImport.extractedMatches[idx][field] = val;
-          if (field === 'powerAfter' || field === 'powerDiff') {
-            uiState.aiImport.extractedMatches[idx].isSetEnd = (val !== null);
-          }
+
+      document.getElementById('qc-weapon-badge').textContent = uiState.quickConfigDraft.weapon || '未選択';
+      renderQuickConfigWeaponList();
+    }
+
+    function renderQuickConfigWeaponList() {
+      const q = normalizeText(document.getElementById('qc-weapon-search').value);
+      const filtered = getAllWeapons().filter(w => normalizeText(w).includes(q));
+      const box = document.getElementById('qc-weapon-list');
+      box.innerHTML = filtered.map(w => `
+        <button type="button" data-w="${escapeHtml(w)}" class="qc-w-btn w-full text-left px-3 py-1.5 rounded-lg text-xs font-medium transition ${uiState.quickConfigDraft.weapon === w ? 'bg-splatLime/20 text-splatLime font-bold' : 'text-slate-300 hover:bg-slate-800'}">${escapeHtml(w)}</button>
+      `).join('');
+      box.querySelectorAll('.qc-w-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          uiState.quickConfigDraft.weapon = btn.dataset.w;
+          renderQuickConfigParts();
         });
       });
     }
 
-    function updateAiSaveButtonLabel() {
-      const count = uiState.aiImport.extractedMatches.filter(m => m.checked).length;
-      document.getElementById('btn-save-ai-matches').textContent =
-        `チェックした ${count} 試合をまとめて保存（画像は自動破棄）`;
+    function openSetFinishModal(match) {
+      uiState.pendingSetFinishMatchId = match.id;
+      const r = getRuleObj(match.rule);
+      document.getElementById('set-finish-summary').innerHTML = `
+        <span style="color:${r.color}">${r.name}</span>：
+        <span class="text-splatLime">${appData.currentSet.wins}勝</span> -
+        <span class="text-splatPink">${appData.currentSet.losses}敗</span> でセット完了
+      `;
+      const curP = appData.currentPowers[match.rule]?.power;
+      document.getElementById('sf-power-before').value = (curP !== null && curP !== undefined) ? curP : '';
+      document.getElementById('sf-power-after').value = '';
+      document.getElementById('sf-power-diff').value = '';
+      document.getElementById('modal-set-finish').classList.remove('hidden');
+    }
+
+    function closeSetFinishModal(resetSet = true) {
+      if (resetSet) {
+        appData.currentSet.wins = 0;
+        appData.currentSet.losses = 0;
+        saveData();
+        render();
+      }
+      uiState.pendingSetFinishMatchId = null;
+      document.getElementById('modal-set-finish').classList.add('hidden');
     }
 
     /**
@@ -1457,7 +1133,6 @@
       const matches = getFilteredMatches();
       const drill = uiState.weaponDrill;
 
-      // 階層1: 武器一覧（直近使用順）
       if (drill.level === 1) {
         const weaponMap = new Map();
         matches.forEach(m => {
@@ -1470,12 +1145,11 @@
           stats: calcStats(mList)
         }));
 
-        // 直近使用順でソート
         list.sort((a, b) => b.stats.latestTime - a.stats.latestTime);
 
         if (drill.search.trim()) {
-          const q = drill.search.trim().toLowerCase();
-          list = list.filter(item => item.weapon.toLowerCase().includes(q));
+          const q = normalizeText(drill.search);
+          list = list.filter(item => normalizeText(item.weapon).includes(q));
         }
 
         const listHtml = list.length === 0
@@ -1485,10 +1159,10 @@
               const isRef = st.validTotal < 5;
               const diffColor = st.totalDiff >= 0 ? 'text-splatLime' : 'text-splatPink';
               return `
-                <button data-weapon="${item.weapon}" class="weapon-row w-full text-left bg-bgCard hover:bg-bgCardHover rounded-2xl p-3.5 border border-slate-800/90 transition flex items-center justify-between gap-2">
+                <button data-weapon="${escapeHtml(item.weapon)}" class="weapon-row w-full text-left bg-bgCard hover:bg-bgCardHover rounded-2xl p-3.5 border border-slate-800/90 transition flex items-center justify-between gap-2">
                   <div class="min-w-0 flex-1">
                     <div class="flex items-center gap-1.5 mb-1">
-                      <span class="text-sm font-black text-white truncate">${item.weapon}</span>
+                      <span class="text-sm font-black text-white truncate">${escapeHtml(item.weapon)}</span>
                       ${isRef ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 font-bold shrink-0">参考</span>' : ''}
                     </div>
                     <div class="text-[10px] text-slate-400 flex items-center gap-2">
@@ -1508,14 +1182,13 @@
         return `
           <div class="space-y-3 animate-fade-in">
             ${renderPeriodChips()}
-            <input type="text" id="weapon-tab-search" value="${drill.search}" placeholder="記録済み武器を検索..." class="w-full bg-bgCard border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-splatLime">
+            <input type="text" id="weapon-tab-search" value="${escapeHtml(drill.search)}" placeholder="記録済み武器を検索..." class="w-full bg-bgCard border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-splatLime">
             <div class="text-[10px] text-slate-400 px-1">直近使用した順（タップでルール別勝率へ）</div>
             <div class="space-y-2">${listHtml}</div>
           </div>
         `;
       }
 
-      // 階層2: 選択武器のルール別勝率
       if (drill.level === 2) {
         const wMatches = matches.filter(m => m.weapon === drill.weapon);
         const totalSt = calcStats(wMatches);
@@ -1547,12 +1220,10 @@
         return `
           <div class="space-y-3 animate-fade-in">
             ${renderPeriodChips()}
-            <!-- パンくず＆戻る -->
             <div class="flex items-center gap-2">
               <button id="btn-weapon-back-1" class="px-3 py-1.5 rounded-xl bg-bgCard border border-slate-700 text-xs font-bold text-slate-300 hover:text-white">← 戻る</button>
-              <span class="text-xs font-black text-splatLime truncate">${drill.weapon}</span>
+              <span class="text-xs font-black text-splatLime truncate">${escapeHtml(drill.weapon)}</span>
             </div>
-            <!-- 武器サマリー -->
             <div class="bg-bgCard rounded-2xl p-4 border border-slate-800 grid grid-cols-3 gap-2 text-center">
               <div>
                 <div class="text-[10px] text-slate-400">全体勝率</div>
@@ -1573,7 +1244,6 @@
         `;
       }
 
-      // 階層3: 選択武器 × ルール のステージ別勝率
       const ruleObj = getRuleObj(drill.rule);
       const wrMatches = matches.filter(m => m.weapon === drill.weapon && m.rule === drill.rule);
       const stageMap = new Map();
@@ -1587,7 +1257,6 @@
         stats: calcStats(mList)
       }));
 
-      // ソート
       if (drill.sort === 'winrate_desc') {
         stageList.sort((a, b) => (b.stats.winRate ?? -1) - (a.stats.winRate ?? -1) || b.stats.validTotal - a.stats.validTotal);
       } else if (drill.sort === 'winrate_asc') {
@@ -1605,7 +1274,7 @@
               <div class="bg-bgCard rounded-2xl p-3.5 border border-slate-800 flex items-center justify-between">
                 <div>
                   <div class="flex items-center gap-1.5">
-                    <span class="text-xs font-bold text-white">${item.stage}</span>
+                    <span class="text-xs font-bold text-white">${escapeHtml(item.stage)}</span>
                     ${isRef ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 font-bold">参考</span>' : ''}
                   </div>
                   <div class="text-[10px] text-slate-400 mt-0.5">${st.wins}勝 ${st.losses}敗 (${st.validTotal}戦)</div>
@@ -1623,12 +1292,11 @@
           <div class="flex items-center gap-2">
             <button id="btn-weapon-back-2" class="px-3 py-1.5 rounded-xl bg-bgCard border border-slate-700 text-xs font-bold text-slate-300 hover:text-white shrink-0">← 戻る</button>
             <div class="text-xs font-bold truncate">
-              <span class="text-slate-300">${drill.weapon}</span>
+              <span class="text-slate-300">${escapeHtml(drill.weapon)}</span>
               <span class="text-slate-500 mx-1">›</span>
               <span style="color:${ruleObj.color}">${ruleObj.name}</span>
             </div>
           </div>
-          <!-- ソート切替 -->
           <div class="flex gap-1.5">
             <button data-sort="winrate_desc" class="w-stage-sort flex-1 py-1.5 rounded-xl text-[11px] font-bold border ${drill.sort === 'winrate_desc' ? 'bg-splatLime/15 border-splatLime text-splatLime' : 'bg-bgCard border-slate-800 text-slate-400'}">勝率高い順</button>
             <button data-sort="winrate_asc" class="w-stage-sort flex-1 py-1.5 rounded-xl text-[11px] font-bold border ${drill.sort === 'winrate_asc' ? 'bg-splatPink/15 border-splatPink text-splatPink' : 'bg-bgCard border-slate-800 text-slate-400'}">苦手順</button>
@@ -1646,7 +1314,6 @@
         searchEl.addEventListener('input', e => {
           uiState.weaponDrill.search = e.target.value;
           render();
-          // フォーカス維持
           const newEl = document.getElementById('weapon-tab-search');
           if (newEl) { newEl.focus(); newEl.setSelectionRange(newEl.value.length, newEl.value.length); }
         });
@@ -1690,7 +1357,6 @@
       const matches = getFilteredMatches();
       const drill = uiState.stageDrill;
 
-      // 階層1: ステージ一覧
       if (drill.level === 1) {
         const stageMap = new Map();
         STAGES.forEach(s => stageMap.set(s, []));
@@ -1708,8 +1374,8 @@
           list = list.filter(item => item.stats.validTotal > 0);
         }
         if (drill.search.trim()) {
-          const q = drill.search.trim().toLowerCase();
-          list = list.filter(item => item.stage.toLowerCase().includes(q));
+          const q = normalizeText(drill.search);
+          list = list.filter(item => normalizeText(item.stage).includes(q));
         }
 
         if (drill.sort === 'recent') {
@@ -1726,10 +1392,10 @@
               const st = item.stats;
               const isRef = st.validTotal > 0 && st.validTotal < 5;
               return `
-                <button data-stage="${item.stage}" class="stage-row w-full text-left bg-bgCard hover:bg-bgCardHover rounded-2xl p-3.5 border border-slate-800/90 transition flex items-center justify-between">
+                <button data-stage="${escapeHtml(item.stage)}" class="stage-row w-full text-left bg-bgCard hover:bg-bgCardHover rounded-2xl p-3.5 border border-slate-800/90 transition flex items-center justify-between">
                   <div>
                     <div class="flex items-center gap-1.5">
-                      <span class="text-sm font-bold text-white">${item.stage}</span>
+                      <span class="text-sm font-bold text-white">${escapeHtml(item.stage)}</span>
                       ${isRef ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 font-bold">参考</span>' : ''}
                     </div>
                     <div class="text-[10px] text-slate-400 mt-0.5">${st.validTotal > 0 ? `${st.wins}勝 ${st.losses}敗 (${st.validTotal}戦)` : '記録なし'}</div>
@@ -1744,7 +1410,7 @@
         return `
           <div class="space-y-3 animate-fade-in">
             ${renderPeriodChips()}
-            <input type="text" id="stage-tab-search" value="${drill.search}" placeholder="全25ステージから検索..." class="w-full bg-bgCard border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-splatCyan">
+            <input type="text" id="stage-tab-search" value="${escapeHtml(drill.search)}" placeholder="全25ステージから検索..." class="w-full bg-bgCard border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-splatCyan">
             <div class="flex items-center justify-between gap-1.5">
               <div class="flex gap-1 flex-1">
                 <button data-sort="recent" class="s-sort-btn flex-1 py-1.5 rounded-xl text-[10px] font-bold border ${drill.sort === 'recent' ? 'bg-splatCyan/15 border-splatCyan text-splatCyan' : 'bg-bgCard border-slate-800 text-slate-400'}">直近順</button>
@@ -1760,7 +1426,6 @@
         `;
       }
 
-      // 階層2: 選択ステージのルール別勝率
       if (drill.level === 2) {
         const sMatches = matches.filter(m => m.stage === drill.stage);
         const totalSt = calcStats(sMatches);
@@ -1794,7 +1459,7 @@
             ${renderPeriodChips()}
             <div class="flex items-center gap-2">
               <button id="btn-stage-back-1" class="px-3 py-1.5 rounded-xl bg-bgCard border border-slate-700 text-xs font-bold text-slate-300 hover:text-white">← 戻る</button>
-              <span class="text-xs font-black text-splatCyan truncate">${drill.stage}</span>
+              <span class="text-xs font-black text-splatCyan truncate">${escapeHtml(drill.stage)}</span>
             </div>
             <div class="bg-bgCard rounded-2xl p-4 border border-slate-800 grid grid-cols-2 gap-2 text-center">
               <div>
@@ -1812,7 +1477,6 @@
         `;
       }
 
-      // 階層3: 選択ステージ × ルール の武器別勝率
       const ruleObj = getRuleObj(drill.rule);
       const srMatches = matches.filter(m => m.stage === drill.stage && m.rule === drill.rule);
       const wMap = new Map();
@@ -1843,7 +1507,7 @@
               <div class="bg-bgCard rounded-2xl p-3.5 border border-slate-800 flex items-center justify-between gap-2">
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5">
-                    <span class="text-xs font-black text-white truncate">${item.weapon}</span>
+                    <span class="text-xs font-black text-white truncate">${escapeHtml(item.weapon)}</span>
                     ${isRef ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 font-bold shrink-0">参考</span>' : ''}
                   </div>
                   <div class="text-[10px] text-slate-400 mt-0.5">${st.wins}勝 ${st.losses}敗 (${st.validTotal}戦) • 増減 ${formatDiff(st.totalDiff) || '0.0'}</div>
@@ -1861,7 +1525,7 @@
           <div class="flex items-center gap-2">
             <button id="btn-stage-back-2" class="px-3 py-1.5 rounded-xl bg-bgCard border border-slate-700 text-xs font-bold text-slate-300 hover:text-white shrink-0">← 戻る</button>
             <div class="text-xs font-bold truncate">
-              <span class="text-slate-300">${drill.stage}</span>
+              <span class="text-slate-300">${escapeHtml(drill.stage)}</span>
               <span class="text-slate-500 mx-1">›</span>
               <span style="color:${ruleObj.color}">${ruleObj.name}</span>
             </div>
@@ -1954,12 +1618,11 @@
         ? [...appData.matches].sort((a, b) => b.timestamp - a.timestamp)[0]
         : null;
 
-      uiState.recordForm.rule = latestMatch ? latestMatch.rule : appData.currentSet.rule;
+      uiState.recordForm.rule = latestMatch ? latestMatch.rule : appData.quickBar.rule;
       uiState.recordForm.result = 'WIN';
-      uiState.recordForm.weapon = latestMatch ? latestMatch.weapon : '';
-      uiState.recordForm.stage = latestMatch ? latestMatch.stage : '';
+      uiState.recordForm.weapon = latestMatch ? latestMatch.weapon : appData.quickBar.weapon;
+      uiState.recordForm.stage = latestMatch ? latestMatch.stage : appData.quickBar.stageA;
 
-      // フォーム初期化
       document.getElementById('weapon-search-input').value = '';
       document.getElementById('stage-search-input').value = '';
       document.getElementById('toggle-set-end').checked = false;
@@ -1987,7 +1650,6 @@
     }
 
     function renderRecordFormParts() {
-      // ルールボタン
       const ruleGroup = document.getElementById('record-rule-group');
       ruleGroup.innerHTML = RULES.map(r => {
         const active = uiState.recordForm.rule === r.id;
@@ -2006,7 +1668,6 @@
         });
       });
 
-      // 勝敗ボタン
       document.querySelectorAll('.result-btn').forEach(btn => {
         const val = btn.dataset.result;
         const active = uiState.recordForm.result === val;
@@ -2020,14 +1681,12 @@
         }
       });
 
-      // 選択中バッジ
       document.getElementById('selected-weapon-badge').textContent = uiState.recordForm.weapon || '未選択';
       document.getElementById('selected-stage-badge').textContent = uiState.recordForm.stage || '未選択';
 
-      // 直近武器クイックボタン（上位5件）
       const recentWeapons = [...new Set([...appData.matches].sort((a, b) => b.timestamp - a.timestamp).map(m => m.weapon))].slice(0, 5);
       document.getElementById('quick-weapons').innerHTML = recentWeapons.map(w => `
-        <button type="button" data-w="${w}" class="quick-w-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${uiState.recordForm.weapon === w ? 'bg-splatLime text-bgBase border-splatLime' : 'bg-slate-800 text-slate-300 border-slate-700'}">${w}</button>
+        <button type="button" data-w="${escapeHtml(w)}" class="quick-w-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${uiState.recordForm.weapon === w ? 'bg-splatLime text-bgBase border-splatLime' : 'bg-slate-800 text-slate-300 border-slate-700'}">${escapeHtml(w)}</button>
       `).join('');
       document.querySelectorAll('.quick-w-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -2036,10 +1695,9 @@
         });
       });
 
-      // 直近ステージクイックボタン（上位4件）
       const recentStages = [...new Set([...appData.matches].sort((a, b) => b.timestamp - a.timestamp).map(m => m.stage))].slice(0, 4);
       document.getElementById('quick-stages').innerHTML = recentStages.map(s => `
-        <button type="button" data-s="${s}" class="quick-s-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${uiState.recordForm.stage === s ? 'bg-splatCyan text-bgBase border-splatCyan' : 'bg-slate-800 text-slate-300 border-slate-700'}">${s}</button>
+        <button type="button" data-s="${escapeHtml(s)}" class="quick-s-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${uiState.recordForm.stage === s ? 'bg-splatCyan text-bgBase border-splatCyan' : 'bg-slate-800 text-slate-300 border-slate-700'}">${escapeHtml(s)}</button>
       `).join('');
       document.querySelectorAll('.quick-s-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -2053,11 +1711,11 @@
     }
 
     function renderWeaponDropdown() {
-      const q = document.getElementById('weapon-search-input').value.trim().toLowerCase();
-      const filtered = getAllWeapons().filter(w => w.toLowerCase().includes(q));
+      const q = normalizeText(document.getElementById('weapon-search-input').value);
+      const filtered = getAllWeapons().filter(w => normalizeText(w).includes(q));
       const box = document.getElementById('weapon-list-dropdown');
-      box.innerHTML = filtered.slice(0, 30).map(w => `
-        <button type="button" data-w="${w}" class="w-opt-btn w-full text-left px-3 py-1.5 rounded-lg text-xs font-medium transition ${uiState.recordForm.weapon === w ? 'bg-splatLime/20 text-splatLime font-bold' : 'text-slate-300 hover:bg-slate-800'}">${w}</button>
+      box.innerHTML = filtered.map(w => `
+        <button type="button" data-w="${escapeHtml(w)}" class="w-opt-btn w-full text-left px-3 py-1.5 rounded-lg text-xs font-medium transition ${uiState.recordForm.weapon === w ? 'bg-splatLime/20 text-splatLime font-bold' : 'text-slate-300 hover:bg-slate-800'}">${escapeHtml(w)}</button>
       `).join('');
       box.querySelectorAll('.w-opt-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -2068,11 +1726,11 @@
     }
 
     function renderStageDropdown() {
-      const q = document.getElementById('stage-search-input').value.trim().toLowerCase();
-      const filtered = STAGES.filter(s => s.toLowerCase().includes(q));
+      const q = normalizeText(document.getElementById('stage-search-input').value);
+      const filtered = STAGES.filter(s => normalizeText(s).includes(q));
       const box = document.getElementById('stage-list-dropdown');
       box.innerHTML = filtered.map(s => `
-        <button type="button" data-s="${s}" class="s-opt-btn w-full text-left px-3 py-1.5 rounded-lg text-xs font-medium transition ${uiState.recordForm.stage === s ? 'bg-splatCyan/20 text-splatCyan font-bold' : 'text-slate-300 hover:bg-slate-800'}">${s}</button>
+        <button type="button" data-s="${escapeHtml(s)}" class="s-opt-btn w-full text-left px-3 py-1.5 rounded-lg text-xs font-medium transition ${uiState.recordForm.stage === s ? 'bg-splatCyan/20 text-splatCyan font-bold' : 'text-slate-300 hover:bg-slate-800'}">${escapeHtml(s)}</button>
       `).join('');
       box.querySelectorAll('.s-opt-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -2102,17 +1760,17 @@
             <div class="min-w-0">
               <div class="flex items-center gap-2">
                 <span class="text-xs font-black ${resClass}">${m.result === 'INVALID' ? '無効' : m.result}</span>
-                <span class="text-xs font-bold text-white truncate">${m.weapon}</span>
+                <span class="text-xs font-bold text-white truncate">${escapeHtml(m.weapon)}</span>
               </div>
               <div class="text-[10px] text-slate-400 mt-0.5">
-                <span style="color:${r.color}" class="font-bold">${r.short}</span> • ${m.stage} • ${formatTimeAgo(m.timestamp)}
+                <span style="color:${r.color}" class="font-bold">${r.short}</span> • ${escapeHtml(m.stage)} • ${formatTimeAgo(m.timestamp)}
               </div>
               <div class="text-[10px] text-slate-500 mt-0.5">
                 パワー: ${m.powerBefore ? Number(m.powerBefore).toFixed(1) : '計測'}
                 ${typeof m.powerDiff === 'number' ? ` → ${Number(m.powerAfter).toFixed(1)} (${formatDiff(m.powerDiff)})` : ''}
               </div>
             </div>
-            <button data-del-id="${m.id}" class="del-match-btn p-2 rounded-lg bg-rose-950/50 text-rose-400 hover:bg-rose-900/60 transition shrink-0" title="削除">
+            <button data-del-id="${escapeHtml(m.id)}" class="del-match-btn p-2 rounded-lg bg-rose-950/50 text-rose-400 hover:bg-rose-900/60 transition shrink-0" title="削除">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
             </button>
           </div>
@@ -2142,19 +1800,10 @@
           </div>
         `;
       }).join('');
-
-      // AI設定欄の同期
-      document.getElementById('input-gemini-apikey').value = aiConfig.geminiApiKey || '';
-      document.getElementById('select-gemini-model').value = aiConfig.geminiModel || 'gemini-helium';
-      const customInp = document.getElementById('input-custom-model');
-      customInp.value = aiConfig.customModel || '';
-      customInp.classList.toggle('hidden', aiConfig.geminiModel !== 'custom');
-      document.getElementById('ai-test-result').classList.add('hidden');
     }
 
-    // サンプルデータ30試合投入
     function generateSampleData() {
-      const sampleWeapons = ['スプラシューター', '52ガロン', 'ボトルガイザー', 'リッター4K', 'ジムワイパー'];
+      const sampleWeapons = ['スプラシューター', '.52ガロン', 'ボトルガイザー', 'リッター4K', 'ジムワイパー'];
       const sampleStages = ['ユノハナ大渓谷', 'ゴンズイ地区', 'ヤガラ市場', 'マテガイ放水路', 'キンメダイ美術館', '海女美術大学', 'リュウグウターミナル', 'デカライン高架下'];
       const basePowers = { area: 2210.5, yagura: 2085.0, hoko: 2140.2, asari: 1995.8 };
       const now = Date.now();
@@ -2206,7 +1855,68 @@
         });
       });
 
-      // スクショファイル選択（対策A：オブジェクトURLで一時表示のみ）
+      // 1タップ設定モーダル
+      document.getElementById('qc-weapon-search').addEventListener('input', renderQuickConfigWeaponList);
+      document.getElementById('btn-close-quick-config').addEventListener('click', () => {
+        document.getElementById('modal-quick-config').classList.add('hidden');
+      });
+      document.getElementById('btn-save-quick-config').addEventListener('click', () => {
+        if (!uiState.quickConfigDraft.weapon) {
+          showToast('使用武器を選択してください');
+          return;
+        }
+        appData.quickBar = {
+          rule: uiState.quickConfigDraft.rule,
+          weapon: uiState.quickConfigDraft.weapon,
+          stageA: document.getElementById('qc-stage-a').value,
+          stageB: document.getElementById('qc-stage-b').value
+        };
+        saveData();
+        document.getElementById('modal-quick-config').classList.add('hidden');
+        render();
+        showToast('1タップ記録の設定を更新しました');
+      });
+
+      // セット終了モーダル
+      const sfBefore = document.getElementById('sf-power-before');
+      const sfAfter = document.getElementById('sf-power-after');
+      const sfDiff = document.getElementById('sf-power-diff');
+
+      sfAfter.addEventListener('input', () => {
+        const b = parseFloat(sfBefore.value);
+        const a = parseFloat(sfAfter.value);
+        if (!isNaN(b) && !isNaN(a)) sfDiff.value = (a - b).toFixed(1);
+      });
+      sfDiff.addEventListener('input', () => {
+        const b = parseFloat(sfBefore.value);
+        const d = parseFloat(sfDiff.value);
+        if (!isNaN(b) && !isNaN(d)) sfAfter.value = (b + d).toFixed(1);
+      });
+
+      document.getElementById('btn-close-set-finish').addEventListener('click', () => closeSetFinishModal(true));
+      document.getElementById('btn-sf-skip').addEventListener('click', () => {
+        closeSetFinishModal(true);
+        showToast('セットを完了しました');
+      });
+      document.getElementById('btn-sf-save').addEventListener('click', () => {
+        const match = appData.matches.find(m => m.id === uiState.pendingSetFinishMatchId);
+        const bVal = sfBefore.value !== '' ? parseFloat(sfBefore.value) : null;
+        const aVal = sfAfter.value !== '' ? parseFloat(sfAfter.value) : null;
+        const dVal = sfDiff.value !== '' ? parseFloat(sfDiff.value) : null;
+        if (match) {
+          match.isSetEnd = true;
+          if (bVal !== null) match.powerBefore = bVal;
+          if (aVal !== null) match.powerAfter = aVal;
+          if (dVal !== null) match.powerDiff = dVal;
+          if (aVal !== null) {
+            appData.currentPowers[match.rule] = { power: aVal, lastDiff: dVal };
+          }
+        }
+        closeSetFinishModal(true);
+        showToast('セット終了＆Xパワーを更新しました');
+      });
+
+      // スクショファイル選択（対策A）
       document.getElementById('input-screenshot').addEventListener('change', e => {
         const file = e.target.files?.[0];
         if (!file) return;
@@ -2220,7 +1930,6 @@
         document.getElementById('screenshot-preview-box').classList.remove('hidden');
       });
 
-      // スクショ拡大・破棄
       document.getElementById('btn-toggle-zoom').addEventListener('click', () => {
         uiState.recordForm.isZoomed = !uiState.recordForm.isZoomed;
         const img = document.getElementById('screenshot-img');
@@ -2276,17 +1985,13 @@
       inputAfter.addEventListener('input', () => {
         const b = parseFloat(inputBefore.value);
         const a = parseFloat(inputAfter.value);
-        if (!isNaN(b) && !isNaN(a)) {
-          inputDiff.value = (a - b).toFixed(1);
-        }
+        if (!isNaN(b) && !isNaN(a)) inputDiff.value = (a - b).toFixed(1);
       });
 
       inputDiff.addEventListener('input', () => {
         const b = parseFloat(inputBefore.value);
         const d = parseFloat(inputDiff.value);
-        if (!isNaN(b) && !isNaN(d)) {
-          inputAfter.value = (b + d).toFixed(1);
-        }
+        if (!isNaN(b) && !isNaN(d)) inputAfter.value = (b + d).toFixed(1);
       });
 
       // 試合保存ボタン
@@ -2322,21 +2027,17 @@
 
         appData.matches.push(match);
 
-        // 進行中セットの更新
         if (appData.currentSet.rule !== rule) {
           appData.currentSet = { rule, wins: 0, losses: 0 };
         }
         if (result === 'WIN') appData.currentSet.wins++;
         if (result === 'LOSE') appData.currentSet.losses++;
 
-        if (isSetEnd || appData.currentSet.wins >= 3 || appData.currentSet.losses >= 3) {
-          if (isSetEnd) {
-            appData.currentSet.wins = 0;
-            appData.currentSet.losses = 0;
-          }
+        if (isSetEnd) {
+          appData.currentSet.wins = 0;
+          appData.currentSet.losses = 0;
         }
 
-        // 現在Xパワーの自動更新
         if (isSetEnd && powerAfter !== null) {
           appData.currentPowers[rule] = { power: powerAfter, lastDiff: powerDiff };
         } else if (powerBefore !== null && appData.currentPowers[rule].power === null) {
@@ -2344,162 +2045,12 @@
         }
 
         saveData();
-        closeRecordModal(); // ここでURL.revokeObjectURL()が実行され画像破棄
+        closeRecordModal();
         render();
         showToast('試合を記録しました（画像は自動破棄）');
       });
 
       document.getElementById('btn-close-record').addEventListener('click', closeRecordModal);
-
-      // AI一括確認モーダルイベント
-      document.getElementById('btn-close-ai-import').addEventListener('click', closeAiImportModal);
-      document.getElementById('btn-apply-bulk-weapon').addEventListener('click', () => {
-        const w = document.getElementById('ai-bulk-weapon-select').value;
-        uiState.aiImport.extractedMatches.forEach(m => { m.weapon = w; });
-        renderAiImportResults();
-        showToast(`全試合の武器を「${w}」に統一しました`);
-      });
-      document.getElementById('btn-ai-toggle-all').addEventListener('click', () => {
-        const allChecked = uiState.aiImport.extractedMatches.every(m => m.checked);
-        uiState.aiImport.extractedMatches.forEach(m => { m.checked = !allChecked; });
-        renderAiImportResults();
-      });
-      document.getElementById('btn-save-ai-matches').addEventListener('click', () => {
-        const selected = uiState.aiImport.extractedMatches.filter(m => m.checked);
-        if (selected.length === 0) {
-          showToast('保存する試合を1件以上チェックしてください');
-          return;
-        }
-        // 新しい順で抽出されているため、時系列が崩れないよう古い順にtimestampを付与して保存
-        const now = Date.now();
-        const chronological = [...selected].reverse();
-        chronological.forEach((m, i) => {
-          if (m.weapon && !DEFAULT_WEAPONS.includes(m.weapon) && !appData.customWeapons.includes(m.weapon)) {
-            appData.customWeapons.unshift(m.weapon);
-          }
-          appData.matches.push({
-            id: 'ai_' + now + '_' + i + '_' + Math.random().toString(36).slice(2, 5),
-            timestamp: now - (chronological.length - 1 - i) * 60000,
-            rule: m.rule,
-            weapon: m.weapon,
-            stage: m.stage,
-            result: m.result,
-            powerBefore: m.powerBefore,
-            powerAfter: m.powerAfter,
-            powerDiff: m.powerDiff,
-            isSetEnd: m.isSetEnd
-          });
-
-          // 現在Xパワー更新
-          if (m.powerAfter !== null) {
-            appData.currentPowers[m.rule] = { power: m.powerAfter, lastDiff: m.powerDiff };
-          } else if (m.powerBefore !== null && appData.currentPowers[m.rule].power === null) {
-            appData.currentPowers[m.rule].power = m.powerBefore;
-          }
-        });
-
-        saveData();
-        closeAiImportModal(); // ObjectURLを完全破棄
-        render();
-        showToast(`${selected.length}試合を一括保存しました（画像は自動破棄）`);
-      });
-
-      // セット終了ポップアップイベント
-      const seBefore = document.getElementById('set-end-power-before');
-      const seAfter = document.getElementById('set-end-power-after');
-      const seDiff = document.getElementById('set-end-power-diff');
-      seAfter.addEventListener('input', () => {
-        const b = parseFloat(seBefore.value), a = parseFloat(seAfter.value);
-        if (!isNaN(b) && !isNaN(a)) seDiff.value = (a - b).toFixed(1);
-      });
-      seDiff.addEventListener('input', () => {
-        const b = parseFloat(seBefore.value), d = parseFloat(seDiff.value);
-        if (!isNaN(b) && !isNaN(d)) seAfter.value = (b + d).toFixed(1);
-      });
-      document.getElementById('btn-close-set-end').addEventListener('click', closeSetEndModal);
-      document.getElementById('btn-skip-set-end').addEventListener('click', closeSetEndModal);
-      document.getElementById('btn-confirm-set-end').addEventListener('click', () => {
-        const { rule, matchId } = uiState.setEndTarget;
-        const b = seBefore.value !== '' ? parseFloat(seBefore.value) : null;
-        const a = seAfter.value !== '' ? parseFloat(seAfter.value) : null;
-        const d = seDiff.value !== '' ? parseFloat(seDiff.value) : null;
-
-        if (matchId) {
-          const target = appData.matches.find(m => m.id === matchId);
-          if (target) {
-            target.powerBefore = b;
-            target.powerAfter = a;
-            target.powerDiff = d;
-            target.isSetEnd = true;
-          }
-        }
-        if (a !== null) {
-          appData.currentPowers[rule] = { power: a, lastDiff: d };
-        }
-        appData.currentSet.wins = 0;
-        appData.currentSet.losses = 0;
-        saveData();
-        closeSetEndModal();
-        render();
-        showToast('Xパワーを更新し、セットをリセットしました');
-      });
-
-      // APIキー未設定モーダルイベント
-      document.getElementById('btn-close-no-apikey').addEventListener('click', () => {
-        document.getElementById('modal-no-apikey').classList.add('hidden');
-      });
-      document.getElementById('btn-go-settings-apikey').addEventListener('click', () => {
-        document.getElementById('modal-no-apikey').classList.add('hidden');
-        renderSettingsPowerInputs();
-        document.getElementById('modal-settings').classList.remove('hidden');
-      });
-      document.getElementById('btn-fallback-manual').addEventListener('click', () => {
-        document.getElementById('modal-no-apikey').classList.add('hidden');
-        openRecordModal(true);
-      });
-
-      // AI設定モーダル内イベント
-      document.getElementById('btn-toggle-apikey-vis').addEventListener('click', () => {
-        const inp = document.getElementById('input-gemini-apikey');
-        const isPass = inp.type === 'password';
-        inp.type = isPass ? 'text' : 'password';
-        document.getElementById('btn-toggle-apikey-vis').textContent = isPass ? '隠す' : '表示';
-      });
-      document.getElementById('select-gemini-model').addEventListener('change', e => {
-        document.getElementById('input-custom-model').classList.toggle('hidden', e.target.value !== 'custom');
-      });
-      document.getElementById('btn-save-ai-config').addEventListener('click', () => {
-        aiConfig.geminiApiKey = document.getElementById('input-gemini-apikey').value.trim();
-        aiConfig.geminiModel = document.getElementById('select-gemini-model').value;
-        aiConfig.customModel = document.getElementById('input-custom-model').value.trim();
-        saveAiConfig();
-        showToast('AI設定を保存しました');
-      });
-      document.getElementById('btn-test-ai-key').addEventListener('click', async () => {
-        const key = document.getElementById('input-gemini-apikey').value.trim();
-        const selModel = document.getElementById('select-gemini-model').value;
-        const model = selModel === 'custom' ? document.getElementById('input-custom-model').value.trim() : selModel;
-        const resBox = document.getElementById('ai-test-result');
-        if (!key) {
-          resBox.className = 'text-[11px] font-bold p-2.5 rounded-xl bg-rose-950/60 text-rose-300';
-          resBox.textContent = 'APIキーを入力してください';
-          resBox.classList.remove('hidden');
-          return;
-        }
-        resBox.className = 'text-[11px] font-bold p-2.5 rounded-xl bg-slate-800 text-slate-300';
-        resBox.textContent = `接続テスト中 (${model})...`;
-        resBox.classList.remove('hidden');
-        try {
-          await callGeminiWithRetry(model, key, {
-            contents: [{ role: 'user', parts: [{ text: 'OKとだけ返答してください' }] }]
-          }, 1);
-          resBox.className = 'text-[11px] font-bold p-2.5 rounded-xl bg-splatLime/15 text-splatLime border border-splatLime/40';
-          resBox.textContent = `✓ 接続成功！（モデル: ${model}）`;
-        } catch (err) {
-          resBox.className = 'text-[11px] font-bold p-2.5 rounded-xl bg-rose-950/60 text-rose-300 border border-rose-800/60';
-          resBox.textContent = `✗ 接続失敗: ${err.message}`;
-        }
-      });
 
       // 履歴モーダル
       document.getElementById('btn-open-history').addEventListener('click', () => {
@@ -2521,7 +2072,6 @@
         document.getElementById('modal-settings').classList.add('hidden');
       });
 
-      // 手動パワー保存
       document.getElementById('btn-save-manual-powers').addEventListener('click', () => {
         document.querySelectorAll('.manual-power-input').forEach(inp => {
           const r = inp.dataset.powerRule;
@@ -2533,10 +2083,8 @@
         showToast('現在Xパワーを更新しました');
       });
 
-      // サンプルデータ投入
       document.getElementById('btn-load-sample').addEventListener('click', generateSampleData);
 
-      // JSON書き出し
       document.getElementById('btn-export-json').addEventListener('click', () => {
         const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
@@ -2548,7 +2096,6 @@
         showToast('JSONファイルを書き出しました');
       });
 
-      // JSONコピー（document.execCommandを使用）
       document.getElementById('btn-copy-json').addEventListener('click', () => {
         const ta = document.createElement('textarea');
         ta.value = JSON.stringify(appData);
@@ -2563,7 +2110,6 @@
         document.body.removeChild(ta);
       });
 
-      // JSON読み込み
       document.getElementById('input-import-json').addEventListener('change', e => {
         const file = e.target.files?.[0];
         if (!file) return;
@@ -2572,7 +2118,14 @@
           try {
             const parsed = JSON.parse(ev.target.result);
             if (!Array.isArray(parsed.matches)) throw new Error('Invalid format');
-            appData = { ...appData, ...parsed };
+            appData = {
+              ...appData,
+              ...parsed,
+              currentPowers: { ...appData.currentPowers, ...(parsed.currentPowers || {}) },
+              currentSet: { ...appData.currentSet, ...(parsed.currentSet || {}) },
+              quickBar: { ...appData.quickBar, ...(parsed.quickBar || {}) }
+            };
+            migrateWeaponNames();
             saveData();
             render();
             renderSettingsPowerInputs();
@@ -2585,7 +2138,6 @@
         reader.readAsText(file);
       });
 
-      // 全データ初期化（カスタム確認UI）
       document.getElementById('btn-request-reset').addEventListener('click', () => {
         document.getElementById('btn-request-reset').classList.add('hidden');
         document.getElementById('reset-confirm-box').classList.remove('hidden');
@@ -2604,6 +2156,12 @@
             asari: { power: null, lastDiff: null }
           },
           currentSet: { rule: 'area', wins: 0, losses: 0 },
+          quickBar: {
+            rule: 'area',
+            weapon: 'スプラシューター',
+            stageA: 'ユノハナ大渓谷',
+            stageB: 'ゴンズイ地区'
+          },
           customWeapons: []
         };
         saveData();
@@ -2615,7 +2173,6 @@
       });
     }
 
-    // アプリ起動
     window.addEventListener('DOMContentLoaded', () => {
       loadData();
       initEvents();
